@@ -1,5 +1,5 @@
 import React from "react";
-import { Cpu, Brain, Terminal, GraduationCap, Activity } from "lucide-react";
+import { Cpu, Brain, Terminal, GraduationCap, Activity, Camera } from "lucide-react";
 import { Project } from "@/types/portfolio";
 
 export const projects: Project[] = [
@@ -154,6 +154,26 @@ export const projects: Project[] = [
     ],
     github: "https://github.com/kenji0011/fitness-tracker-v2.git",
     live: "https://github.com/kenji0011/fitness-tracker-v2/releases/latest",
+    date: "2026",
+  },
+  {
+    title: "KOMA Booth — Analog Photo Kiosk",
+    description:
+      "A 100% client-side editorial analog photobooth built with React, TypeScript, WebRTC (PeerJS) Duo Booth sync, and on-device MediaPipe AR face filters.",
+    longDescription:
+      "KOMA Booth is a responsive, 100% client-side editorial analog photo kiosk that runs completely in the browser with zero servers or cloud uploads. Built with React 19, TypeScript, Vite, Tailwind CSS, HTML5 Canvas, and gifenc, it features 12 studio & seasonal photocard finishes, 5 layout cuts, 10 cross-browser film stocks, 10 on-device MediaPipe live Face AR filters with smart headroom framing, a PeerJS/WebRTC Duo Booth mode for synchronized remote shooting with friends, 1.5-second rolling burst export as Animated GIF or 9:16 story video, and 12 Vitest unit test suites.",
+    tags: ["Web Application", "React", "TypeScript", "WebRTC", "MediaPipe"],
+    techIcons: ["react", "typescript", "tailwindcss", "vite"],
+    icon: <Camera size={24} />,
+    image: "/images/projects/koma-booth/koma-cover.png",
+    gallery: [
+      "/images/projects/koma-booth/koma-cover.png",
+      "/images/projects/koma-booth/koma-duo.png",
+      "/images/projects/koma-booth/koma-guide.png",
+      "/images/projects/koma-booth/koma-story.png",
+    ],
+    github: "https://github.com/kenji0011/photo-both.git",
+    live: "https://photo-both-ten.vercel.app",
     date: "2026",
   },
 ];

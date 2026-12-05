@@ -9,8 +9,6 @@ export const techStackRows: TechRow[] = [
       { name: "Python", icon: "python" },
       { name: "PostgreSQL", icon: "postgresql" },
       { name: "MySQL", icon: "mysql" },
-      { name: "Postman", icon: "postman" },
-      { name: "Selenium", icon: "selenium" },
       { name: "PyTest", icon: "pytest" },
       { name: "Pandas", icon: "pandas" },
       { name: "NumPy", icon: "numpy" },
@@ -29,8 +27,6 @@ export const techStackRows: TechRow[] = [
     items: [
       { name: "Git", icon: "git" },
       { name: "GitHub", icon: "github" },
-      { name: "Docker", icon: "docker" },
-      { name: "Linux", icon: "linux" },
       { name: "FastAPI", icon: "fastapi" },
       { name: "PyTorch", icon: "pytorch" },
       { name: "TensorFlow", icon: "tensorflow" },
