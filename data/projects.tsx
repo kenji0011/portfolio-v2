@@ -168,6 +168,8 @@ export const projects: Project[] = [
     image: "/images/projects/koma-booth/koma-cover.png",
     gallery: [
       "/images/projects/koma-booth/koma-cover.png",
+      "/images/projects/koma-booth/koma-card-studio.jpg",
+      "/images/projects/koma-booth/koma-print-studio.jpg",
       "/images/projects/koma-booth/koma-duo.png",
       "/images/projects/koma-booth/koma-guide.png",
       "/images/projects/koma-booth/koma-story.png",
