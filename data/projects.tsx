@@ -2,7 +2,8 @@ import React from "react";
 import { Cpu, Brain, Terminal, GraduationCap, Activity, Camera } from "lucide-react";
 import { Project } from "@/types/portfolio";
 
-export const projects: Project[] = [
+// Listed oldest -> newest; append new projects at the bottom.
+const projectsChronological: Project[] = [
   {
     title: "Shuey's Kamote Chips",
     description: "My 1st project in my college years. I used C# and Windows Forms to create a simple inventory management system for a small business. The system allows the user to add, edit, delete, and search for products in the inventory. ",
@@ -179,3 +180,6 @@ export const projects: Project[] = [
     date: "2026",
   },
 ];
+
+// Displayed newest -> oldest across the grid, carousel, and modal navigation.
+export const projects: Project[] = [...projectsChronological].reverse();
