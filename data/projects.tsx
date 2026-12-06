@@ -39,8 +39,9 @@ const projectsChronological: Project[] = [
     tags: ["Web app", "E-commerce", "UI/UX"],
     techIcons: ["javascript", "html5", "css3"],
     icon: <Brain size={22} strokeWidth={1.75} />,
-    image: "/images/projects/getgoods-web/getgoodsapp.jpg",
+    image: "/images/projects/getgoods-web/gghome.jpg",
     gallery: [
+      "/images/projects/getgoods-web/gghome.jpg",
       "/images/projects/getgoods-web/getgoodsapp.jpg",
       "/images/projects/getgoods-web/ggdashboard.png",
       "/images/projects/getgoods-web/ggorders.png",
@@ -48,8 +49,8 @@ const projectsChronological: Project[] = [
       "/images/projects/getgoods-web/ggsales.png",
       "/images/projects/getgoods-web/ggusers.png",
     ],
-    github: "https://github.com/kenji0011/Projects.git",
-    live: "#",
+    github: "https://github.com/kenji0011/getgoods_web.git",
+    live: "https://getgoods-web.vercel.app/home",
     date: "2024",
   },
   {
