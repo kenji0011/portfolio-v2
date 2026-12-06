@@ -39,9 +39,8 @@ const projectsChronological: Project[] = [
     tags: ["Web app", "E-commerce", "UI/UX"],
     techIcons: ["javascript", "html5", "css3"],
     icon: <Brain size={22} strokeWidth={1.75} />,
-    image: "/images/projects/getgoods-web/gghome.jpg",
+    image: "/images/projects/getgoods-web/getgoodsapp.jpg",
     gallery: [
-      "/images/projects/getgoods-web/gghome.jpg",
       "/images/projects/getgoods-web/getgoodsapp.jpg",
       "/images/projects/getgoods-web/ggdashboard.png",
       "/images/projects/getgoods-web/ggorders.png",
