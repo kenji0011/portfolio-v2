@@ -1,13 +1,31 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Github, ExternalLink, Play, Download } from "lucide-react";
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Github,
+  ExternalLink,
+  Play,
+  Download,
+} from "lucide-react";
 import { Project } from "@/types/portfolio";
 import { projects } from "@/data/projects";
+import { EASE_OUT } from "@/lib/animations";
 
-const isVideoFile = (src: string) => /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(src);
+const isVideoFile = (src: string) =>
+  /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(src);
+
+function truncateMiddle(value: string, maxLength = 36): string {
+  const clean = value.replace(/^https?:\/\//, "");
+  if (clean.length <= maxLength) return clean;
+  const head = Math.ceil((maxLength - 1) * 0.56);
+  const tail = Math.floor((maxLength - 1) * 0.44);
+  return `${clean.slice(0, head)}…${clean.slice(-tail)}`;
+}
 
 type ProjectModalProps = {
   selectedProject: Project | null;
@@ -15,6 +33,7 @@ type ProjectModalProps = {
   onSelectProject: (project: Project) => void;
   galleryIndex: number;
   setGalleryIndex: React.Dispatch<React.SetStateAction<number>>;
+  isZoomed: boolean;
   setIsZoomed: (zoomed: boolean) => void;
   isDark: boolean;
 };
@@ -25,6 +44,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   onSelectProject,
   galleryIndex,
   setGalleryIndex,
+  isZoomed,
   setIsZoomed,
   isDark,
 }) => {
@@ -34,19 +54,55 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     ? projects.findIndex((p) => p.title === selectedProject.title)
     : -1;
 
-  const handlePrevProject = () => {
-    if (currentIndex === -1 || !onSelectProject) return;
+  const handlePrevProject = useCallback(() => {
+    if (currentIndex === -1) return;
     const prevIndex = (currentIndex - 1 + projects.length) % projects.length;
     onSelectProject(projects[prevIndex]);
     setGalleryIndex(0);
-  };
+  }, [currentIndex, onSelectProject, setGalleryIndex]);
 
-  const handleNextProject = () => {
-    if (currentIndex === -1 || !onSelectProject) return;
+  const handleNextProject = useCallback(() => {
+    if (currentIndex === -1) return;
     const nextIndex = (currentIndex + 1) % projects.length;
     onSelectProject(projects[nextIndex]);
     setGalleryIndex(0);
-  };
+  }, [currentIndex, onSelectProject, setGalleryIndex]);
+
+  // Instant keyboard shortcuts: Escape to close, ArrowLeft/Right to step gallery or projects
+  useEffect(() => {
+    if (!selectedProject || isZoomed) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      } else if (e.key === "ArrowLeft") {
+        if (selectedProject.gallery && selectedProject.gallery.length > 1) {
+          setGalleryIndex(
+            (i) =>
+              (i - 1 + selectedProject.gallery!.length) %
+              selectedProject.gallery!.length
+          );
+        } else {
+          handlePrevProject();
+        }
+      } else if (e.key === "ArrowRight") {
+        if (selectedProject.gallery && selectedProject.gallery.length > 1) {
+          setGalleryIndex((i) => (i + 1) % selectedProject.gallery!.length);
+        } else {
+          handleNextProject();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    selectedProject,
+    isZoomed,
+    onClose,
+    setGalleryIndex,
+    handlePrevProject,
+    handleNextProject,
+  ]);
 
   // Scroll content to top whenever selected project changes
   useEffect(() => {
@@ -73,38 +129,46 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     <AnimatePresence>
       {selectedProject && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: EASE_OUT }}
           onClick={onClose}
           style={{
-            backgroundColor: isDark ? "rgba(0,0,0,0.75)" : "rgba(0,0,0,0.45)",
+            backgroundColor: isDark
+              ? "oklch(0.08 0.01 260 / 0.78)"
+              : "oklch(0.14 0.02 260 / 0.48)",
           }}
           className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm"
         >
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative w-full max-w-5xl max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-2xl border overflow-hidden ${
-              isDark
-                ? "bg-[#111113] text-zinc-100 border-zinc-800"
-                : "bg-white text-zinc-950 border-zinc-200"
-            }`}
+            style={{
+              background: "var(--bg-modal)",
+              borderColor: "var(--border-color)",
+              boxShadow: "var(--shadow-modal)",
+            }}
+            className="relative w-full max-w-5xl max-h-[92dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl border overflow-hidden text-[var(--text-base)]"
           >
-            {/* Close button */}
+            {/* Close button — >= 40px tap area */}
             <button
+              type="button"
               onClick={onClose}
-              aria-label="Close project modal"
-              className={`absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-30 p-2 rounded-lg border transition-colors cursor-pointer ${
-                isDark
-                  ? "bg-zinc-900/90 text-zinc-300 border-zinc-800 hover:bg-zinc-800 hover:text-white"
-                  : "bg-white/90 text-zinc-600 border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950"
-              }`}
+              aria-label="Close project details"
+              style={{
+                background: "var(--bg-card)",
+                borderColor: "var(--border-color)",
+              }}
+              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-30 h-10 w-10 inline-flex items-center justify-center rounded-lg border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 cursor-pointer"
             >
-              <X size={16} strokeWidth={2} />
+              <X size={16} strokeWidth={1.75} />
             </button>
 
             <div
@@ -113,28 +177,30 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             >
               {/* Two-column body */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-full">
-                {/* LEFT: Image gallery */}
+                {/* LEFT: Image / Video gallery */}
                 <div
-                  className={`relative flex flex-col border-b lg:border-b-0 lg:border-r overflow-hidden ${
-                    isDark
-                      ? "bg-zinc-950/60 border-zinc-800"
-                      : "bg-zinc-50 border-zinc-200"
-                  }`}
+                  style={{
+                    background: "var(--bg-subtle)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                  className="relative flex flex-col border-b lg:border-b-0 lg:border-r overflow-hidden"
                 >
-                  {/* Main image */}
+                  {/* Main media viewport */}
                   <div className="relative w-full h-64 sm:h-80 md:h-96 lg:h-[420px] flex items-center justify-center p-4">
                     {selectedProject.gallery &&
                     selectedProject.gallery.length > 0 ? (
-                      <AnimatePresence mode="wait">
+                      <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                           key={galleryIndex}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
+                          transition={{ duration: 0.16, ease: EASE_OUT }}
                           className="relative w-full h-full p-2 flex items-center justify-center"
                         >
-                          {isVideoFile(selectedProject.gallery[galleryIndex]) ? (
+                          {isVideoFile(
+                            selectedProject.gallery[galleryIndex]
+                          ) ? (
                             <video
                               src={selectedProject.gallery[galleryIndex]}
                               controls
@@ -150,7 +216,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                               }`}
                               fill
                               sizes="(max-width: 1024px) 100vw, 50vw"
-                              className="object-contain cursor-zoom-in transition-transform duration-300 hover:scale-[1.01]"
+                              className="object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.01]"
                               onClick={() => setIsZoomed(true)}
                               priority
                             />
@@ -160,22 +226,23 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     ) : (
                       <div className="w-full h-full flex items-center justify-center p-8">
                         <div
-                          className={`p-6 rounded-xl border ${
-                            isDark
-                              ? "bg-zinc-900 text-zinc-200 border-zinc-800"
-                              : "bg-white text-zinc-800 border-zinc-200"
-                          }`}
+                          style={{
+                            background: "var(--bg-card)",
+                            borderColor: "var(--border-color)",
+                          }}
+                          className="p-6 rounded-xl border text-[var(--text-secondary)]"
                         >
                           {selectedProject.icon}
                         </div>
                       </div>
                     )}
 
-                    {/* Arrow nav — only when multiple images */}
+                    {/* Arrow nav — only when multiple media items */}
                     {selectedProject.gallery &&
                       selectedProject.gallery.length > 1 && (
                         <>
                           <button
+                            type="button"
                             onClick={() =>
                               setGalleryIndex(
                                 (i) =>
@@ -183,85 +250,103 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                   selectedProject.gallery!.length
                               )
                             }
-                            aria-label="Previous image"
-                            className={`absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg border transition-colors cursor-pointer ${
-                              isDark
-                                ? "bg-zinc-900/90 text-zinc-200 border-zinc-700 hover:bg-zinc-800"
-                                : "bg-white/90 text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-                            }`}
+                            aria-label="Previous screenshot"
+                            style={{
+                              background: "var(--bg-modal)",
+                              borderColor: "var(--border-color)",
+                            }}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 inline-flex items-center justify-center rounded-lg border text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color] duration-150 cursor-pointer"
                           >
-                            <ChevronLeft size={16} strokeWidth={2} />
+                            <ChevronLeft size={16} strokeWidth={1.75} />
                           </button>
                           <button
+                            type="button"
                             onClick={() =>
                               setGalleryIndex(
                                 (i) =>
                                   (i + 1) % selectedProject.gallery!.length
                               )
                             }
-                            aria-label="Next image"
-                            className={`absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg border transition-colors cursor-pointer ${
-                              isDark
-                                ? "bg-zinc-900/90 text-zinc-200 border-zinc-700 hover:bg-zinc-800"
-                                : "bg-white/90 text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-                            }`}
+                            aria-label="Next screenshot"
+                            style={{
+                              background: "var(--bg-modal)",
+                              borderColor: "var(--border-color)",
+                            }}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 h-10 w-10 inline-flex items-center justify-center rounded-lg border text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color] duration-150 cursor-pointer"
                           >
-                            <ChevronRight size={16} strokeWidth={2} />
+                            <ChevronRight size={16} strokeWidth={1.75} />
                           </button>
                         </>
                       )}
                   </div>
 
-                  {/* Image previews / Thumbnails */}
+                  {/* Masked thumbnail strip */}
                   {selectedProject.gallery &&
                     selectedProject.gallery.length > 1 && (
                       <div
-                        className={`flex p-3 gap-2 border-t overflow-x-auto no-scrollbar ${
-                          isDark
-                            ? "bg-zinc-900/50 border-zinc-800"
-                            : "bg-zinc-100/70 border-zinc-200"
-                        }`}
+                        style={{
+                          background: "var(--bg-modal-footer)",
+                          borderColor: "var(--border-subtle)",
+                          maskImage:
+                            "linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%)",
+                          WebkitMaskImage:
+                            "linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%)",
+                        }}
+                        className="flex p-3 gap-2 border-t overflow-x-auto no-scrollbar"
                       >
-                        <div className="flex gap-2 mx-auto px-1">
-                          {selectedProject.gallery.map((imgSrc, idx) => (
-                            <button
-                              key={idx}
-                              id={`thumbnail-${idx}`}
-                              onClick={() => setGalleryIndex(idx)}
-                              className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-11 rounded-md overflow-hidden border transition-all duration-150 cursor-pointer ${
-                                idx === galleryIndex
-                                  ? isDark
-                                    ? "border-zinc-100 opacity-100"
-                                    : "border-zinc-900 opacity-100"
-                                  : isDark
-                                  ? "border-zinc-800 opacity-50 hover:opacity-85"
-                                  : "border-zinc-200 opacity-55 hover:opacity-90"
-                              }`}
-                            >
-                              {isVideoFile(imgSrc) ? (
-                                <div className="relative w-full h-full bg-zinc-900 flex items-center justify-center">
-                                  <video
+                        <div className="flex gap-2 mx-auto px-2">
+                          {selectedProject.gallery.map((imgSrc, idx) => {
+                            const active = idx === galleryIndex;
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                id={`thumbnail-${idx}`}
+                                onClick={() => setGalleryIndex(idx)}
+                                aria-label={`View media ${idx + 1}`}
+                                aria-current={active ? "true" : undefined}
+                                style={{
+                                  borderColor: active
+                                    ? "var(--accent)"
+                                    : "var(--border-color)",
+                                }}
+                                className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-11 rounded-md overflow-hidden border transition-[opacity,border-color] duration-150 cursor-pointer ${
+                                  active
+                                    ? "opacity-100 ring-1 ring-[var(--accent)]"
+                                    : "opacity-55 hover:opacity-90"
+                                }`}
+                              >
+                                {isVideoFile(imgSrc) ? (
+                                  <div className="relative w-full h-full bg-zinc-900 flex items-center justify-center">
+                                    <video
+                                      src={imgSrc}
+                                      muted
+                                      playsInline
+                                      preload="metadata"
+                                      className="w-full h-full object-cover opacity-75"
+                                    />
+                                    <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
+                                      {/* Optical +1px right nudge so play triangle looks centered */}
+                                      <Play
+                                        size={13}
+                                        fill="currentColor"
+                                        strokeWidth={1.75}
+                                        className="translate-x-[1px]"
+                                      />
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <Image
                                     src={imgSrc}
-                                    muted
-                                    playsInline
-                                    preload="metadata"
-                                    className="w-full h-full object-cover opacity-75"
+                                    alt={`Thumbnail ${idx + 1}`}
+                                    fill
+                                    sizes="70px"
+                                    className="object-cover"
                                   />
-                                  <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white">
-                                    <Play size={14} fill="currentColor" />
-                                  </span>
-                                </div>
-                              ) : (
-                                <Image
-                                  src={imgSrc}
-                                  alt={`Thumbnail ${idx + 1}`}
-                                  fill
-                                  sizes="70px"
-                                  className="object-cover"
-                                />
-                              )}
-                            </button>
-                          ))}
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -270,19 +355,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 {/* RIGHT: Info + description */}
                 <div className="flex flex-col gap-5 p-6 sm:p-8">
                   {/* Title + tags */}
-                  <div className="pr-8">
-                    <h4 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug mb-3">
+                  <div className="pr-10">
+                    <h3
+                      id="project-modal-title"
+                      className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] leading-[1.2] mb-3"
+                    >
                       {selectedProject.title}
-                    </h4>
+                    </h3>
                     <div className="flex flex-wrap gap-1.5">
                       {selectedProject.tags.map((tag) => (
                         <span
                           key={tag}
-                          className={`px-2.5 py-0.5 text-[11px] font-medium rounded-md ${
-                            isDark
-                              ? "bg-zinc-900 text-zinc-300 border border-zinc-800"
-                              : "bg-zinc-100 text-zinc-700"
-                          }`}
+                          style={{
+                            background: "var(--bg-subtle)",
+                            borderColor: "var(--border-subtle)",
+                          }}
+                          className="px-2.5 py-1 text-[11px] font-medium rounded-md border text-[var(--text-secondary)] trim-cap"
                         >
                           {tag}
                         </span>
@@ -290,103 +378,96 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Metadata details */}
+                  {/* Essential metadata only (removed redundant Category row) */}
                   <div
-                    className={`rounded-xl border divide-y text-xs ${
-                      isDark
-                        ? "border-zinc-800 divide-zinc-800 bg-zinc-900/30"
-                        : "border-zinc-200 divide-zinc-200 bg-zinc-50/70"
-                    }`}
+                    style={{
+                      background: "var(--bg-subtle)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                    className="rounded-xl border divide-y divide-[var(--border-subtle)] text-xs"
                   >
-                    <div className="px-4 py-2.5 flex items-center justify-between">
-                      <span className="text-zinc-500 dark:text-zinc-400">
-                        Category
-                      </span>
-                      <span className="font-medium">
-                        {selectedProject.tags[0]}
-                      </span>
-                    </div>
-                    <div className="px-4 py-2.5 flex items-center justify-between">
-                      <span className="text-zinc-500 dark:text-zinc-400">
-                        Year
-                      </span>
-                      <span className="font-medium font-mono">
+                    <div className="px-4 py-2.5 flex items-baseline justify-between gap-4">
+                      <span className="text-[var(--text-muted)]">Year</span>
+                      <span className="font-mono font-medium tabular-nums text-[var(--text-base)]">
                         {selectedProject.date ?? "—"}
                       </span>
                     </div>
                     {selectedProject.live && selectedProject.live !== "#" && (
-                      <div className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
-                        <span className="text-zinc-500 dark:text-zinc-400 shrink-0">
+                      <div className="px-4 py-2.5 flex items-baseline justify-between gap-4">
+                        <span className="text-[var(--text-muted)] shrink-0">
                           {selectedProject.live.includes("/releases")
                             ? "Release"
-                            : "Live URL"}
+                            : "Live site"}
                         </span>
                         <a
                           href={selectedProject.live}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-xs underline underline-offset-2 break-all hover:opacity-75 transition-opacity"
+                          title={selectedProject.live}
+                          style={{ color: "var(--accent)" }}
+                          className="font-mono text-xs editorial-link truncate hover:opacity-80 transition-opacity"
                         >
-                          {selectedProject.live}
+                          {truncateMiddle(selectedProject.live)}
                         </a>
                       </div>
                     )}
                   </div>
 
                   {/* Description */}
-                  <p className="text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 flex-1">
+                  <p className="text-sm leading-[1.7] text-[var(--text-secondary)] flex-1">
                     {selectedProject.longDescription ||
                       selectedProject.description}
                   </p>
 
-                  {/* Action buttons */}
+                  {/* Action buttons — one clear accent primary CTA */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     {selectedProject.github !== "#" ? (
                       <a
                         href={selectedProject.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-2 font-medium border transition-colors cursor-pointer ${
-                          isDark
-                            ? "border-zinc-800 bg-zinc-900 text-zinc-100 hover:bg-zinc-800"
-                            : "border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-100"
-                        }`}
+                        style={{
+                          background: "var(--bg-card)",
+                          borderColor: "var(--border-color)",
+                        }}
+                        className="min-h-[44px] text-sm px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 font-medium border text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 cursor-pointer"
                       >
-                        <Github size={15} /> GitHub Repo
+                        <Github size={16} strokeWidth={1.75} />
+                        View source
                       </a>
                     ) : (
                       <span
-                        className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 border text-xs sm:text-sm font-medium rounded-lg cursor-not-allowed ${
-                          isDark
-                            ? "border-zinc-800/60 text-zinc-600"
-                            : "border-zinc-200 text-zinc-400"
-                        }`}
+                        style={{ borderColor: "var(--border-subtle)" }}
+                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 border text-sm font-medium rounded-xl text-[var(--text-muted)] opacity-70 cursor-not-allowed"
                       >
-                        <Github size={15} /> Private Repository
+                        <Github size={16} strokeWidth={1.75} />
+                        Private repository
                       </span>
                     )}
-                    {selectedProject.live && selectedProject.live !== "#" ? (
+                    {selectedProject.live && selectedProject.live !== "#" && (
                       <a
                         href={selectedProject.live}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`text-xs sm:text-sm py-2.5 rounded-lg flex items-center justify-center gap-2 font-medium transition-colors cursor-pointer ${
-                          isDark
-                            ? "bg-zinc-100 text-zinc-950 hover:bg-zinc-300"
-                            : "bg-zinc-900 text-white hover:bg-zinc-700"
-                        }`}
+                        style={{
+                          background: "var(--accent)",
+                          color: "var(--accent-fg)",
+                        }}
+                        className="min-h-[44px] text-sm px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 font-medium hover:brightness-110 active:scale-[0.97] transition-[transform,filter] duration-150 cursor-pointer"
                       >
                         {selectedProject.live.includes("/releases") ? (
                           <>
-                            <Download size={15} /> Download APK
+                            <Download size={16} strokeWidth={1.75} />
+                            Download APK
                           </>
                         ) : (
                           <>
-                            <ExternalLink size={15} /> Visit Website
+                            <ExternalLink size={16} strokeWidth={1.75} />
+                            Visit live site
                           </>
                         )}
                       </a>
-                    ) : null}
+                    )}
                   </div>
                 </div>
               </div>
@@ -394,28 +475,28 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
             {/* Project Navigation Bar */}
             <div
-              className={`shrink-0 border-t px-4 sm:px-6 py-3 flex items-center justify-between select-none ${
-                isDark
-                  ? "bg-[#0d0d0f] border-zinc-800"
-                  : "bg-zinc-50 border-zinc-200"
-              }`}
+              style={{
+                background: "var(--bg-modal-footer)",
+                borderColor: "var(--border-subtle)",
+              }}
+              className="shrink-0 border-t px-4 sm:px-6 py-3 flex items-center justify-between select-none"
             >
               <button
                 type="button"
                 onClick={handlePrevProject}
                 aria-label="Previous project"
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  isDark
-                    ? "bg-[#111113] text-zinc-200 border-zinc-800 hover:bg-zinc-900"
-                    : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-                }`}
+                style={{
+                  background: "var(--bg-card)",
+                  borderColor: "var(--border-color)",
+                }}
+                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color,color] duration-150 cursor-pointer"
               >
-                <ChevronLeft size={15} strokeWidth={2} />
+                <ChevronLeft size={15} strokeWidth={1.75} />
                 <span>Previous</span>
               </button>
 
               {currentIndex !== -1 && (
-                <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                   {String(currentIndex + 1).padStart(2, "0")} /{" "}
                   {String(projects.length).padStart(2, "0")}
                 </span>
@@ -425,14 +506,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 type="button"
                 onClick={handleNextProject}
                 aria-label="Next project"
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  isDark
-                    ? "bg-[#111113] text-zinc-200 border-zinc-800 hover:bg-zinc-900"
-                    : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-                }`}
+                style={{
+                  background: "var(--bg-card)",
+                  borderColor: "var(--border-color)",
+                }}
+                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color,color] duration-150 cursor-pointer"
               >
                 <span>Next</span>
-                <ChevronRight size={15} strokeWidth={2} />
+                <ChevronRight size={15} strokeWidth={1.75} />
               </button>
             </div>
           </motion.div>

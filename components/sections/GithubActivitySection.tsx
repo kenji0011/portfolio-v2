@@ -2,9 +2,12 @@
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
-import { ExternalLink, RefreshCw } from "lucide-react";
-import { fadeUp, staggerContainer } from "@/lib/animations";
+import {
+  ExternalLink,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 const ActivityCalendar = dynamic(
   () => import("react-activity-calendar").then((mod) => mod.ActivityCalendar),
@@ -76,66 +79,58 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
   }, [contributions]);
 
   return (
-    <motion.section
-      id="github-stats"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-80px" }}
-      variants={staggerContainer}
-      className="scroll-mt-28"
-    >
-      <motion.div
-        variants={fadeUp}
-        className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3"
-      >
-        <div className="space-y-1.5">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-            Open Source
+    <section id="github-stats" className="scroll-mt-28">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+        <div className="space-y-2">
+          <h2 className="text-2xl sm:text-[30px] font-semibold tracking-[-0.02em] leading-[1.15] text-[var(--text-base)]">
+            GitHub activity
+          </h2>
+          <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-muted)]">
+            Daily commits, coursework repositories, and personal builds over the
+            past year.
           </p>
-          <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-current">
-            GitHub Activity
-          </h3>
         </div>
 
         <a
           href={`https://github.com/${GITHUB_USERNAME}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 self-start sm:self-auto text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
-            isDark
-              ? "border-zinc-800 bg-[#111113] text-zinc-300 hover:bg-zinc-900 hover:text-white"
-              : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
-          }`}
+          style={{
+            background: "var(--bg-card)",
+            borderColor: "var(--border-color)",
+            boxShadow: "var(--shadow-card)",
+          }}
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto font-mono text-xs font-medium px-3.5 py-2 rounded-lg border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color,color] duration-150 shrink-0"
         >
           <span>@{GITHUB_USERNAME}</span>
-          <ExternalLink size={12} />
+          <ExternalLink size={13} strokeWidth={1.75} />
         </a>
-      </motion.div>
+      </div>
 
-      <motion.div
-        variants={fadeUp}
-        className={`rounded-xl border p-5 sm:p-7 flex flex-col ${
-          isDark
-            ? "bg-[#111113] border-zinc-800"
-            : "bg-white border-zinc-200"
-        }`}
+      <div
+        style={{
+          background: "var(--bg-card)",
+          borderColor: "var(--border-color)",
+          boxShadow: "var(--shadow-card)",
+        }}
+        className="rounded-2xl border p-5 sm:p-7 flex flex-col"
       >
         {error ? (
           <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm text-[var(--text-muted)]">
               Unable to load GitHub contributions right now.
             </p>
             <button
               type="button"
               onClick={loadContributions}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                isDark
-                  ? "border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
-              }`}
+              style={{
+                background: "var(--bg-subtle)",
+                borderColor: "var(--border-color)",
+              }}
+              className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color] duration-150 cursor-pointer"
             >
-              <RefreshCw size={13} />
-              Retry
+              <RefreshCw size={14} strokeWidth={1.75} />
+              Retry fetch
             </button>
           </div>
         ) : (
@@ -143,7 +138,7 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
             {/* Scrollable calendar view */}
             <div
               ref={githubScrollRef}
-              className="w-full overflow-x-auto no-scrollbar py-1"
+              className="w-full overflow-x-auto no-scrollbar py-1 tabular-nums"
             >
               <div className="w-max min-w-full flex justify-center px-1">
                 <ActivityCalendar
@@ -156,28 +151,31 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
                   }}
                   theme={{
                     light: [
-                      "#f4f4f5",
-                      "#d4d4d8",
-                      "#a1a1aa",
-                      "#52525b",
-                      "#18181b",
+                      "oklch(0.955 0.007 255)",
+                      "oklch(0.84 0.065 256)",
+                      "oklch(0.71 0.115 257)",
+                      "oklch(0.58 0.155 258)",
+                      "oklch(0.45 0.175 258)",
                     ],
                     dark: [
-                      "#18181b",
-                      "#27272a",
-                      "#52525b",
-                      "#a1a1aa",
-                      "#fafafa",
+                      "oklch(0.225 0.012 260)",
+                      "oklch(0.32 0.055 257)",
+                      "oklch(0.45 0.095 256)",
+                      "oklch(0.59 0.125 255)",
+                      "oklch(0.73 0.135 254)",
                     ],
                   }}
-                  style={{ color: "currentColor", fontFamily: "inherit" }}
+                  style={{ color: "var(--text-secondary)", fontFamily: "inherit" }}
                   blockSize={12}
                 />
               </div>
             </div>
 
             {/* Mobile Navigation Controls */}
-            <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs font-medium sm:hidden">
+            <div
+              style={{ borderColor: "var(--border-subtle)" }}
+              className="mt-4 pt-4 border-t flex items-center justify-between text-xs font-medium sm:hidden"
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -188,13 +186,11 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
                     });
                   }
                 }}
-                className={`px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
-                  isDark
-                    ? "border-zinc-800 text-zinc-300 hover:bg-zinc-900"
-                    : "border-zinc-200 text-zinc-700 hover:bg-zinc-100"
-                }`}
+                style={{ borderColor: "var(--border-color)" }}
+                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border text-[var(--text-secondary)] active:scale-[0.97] transition-transform duration-150 cursor-pointer"
               >
-                ← 1 Year Ago
+                <ChevronLeft size={14} strokeWidth={1.75} />
+                <span>1 year ago</span>
               </button>
               <button
                 type="button"
@@ -206,18 +202,16 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
                     });
                   }
                 }}
-                className={`px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
-                  isDark
-                    ? "border-zinc-800 text-zinc-300 hover:bg-zinc-900"
-                    : "border-zinc-200 text-zinc-700 hover:bg-zinc-100"
-                }`}
+                style={{ borderColor: "var(--border-color)" }}
+                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border text-[var(--text-secondary)] active:scale-[0.97] transition-transform duration-150 cursor-pointer"
               >
-                Recent →
+                <span>Latest</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </button>
             </div>
           </>
         )}
-      </motion.div>
-    </motion.section>
+      </div>
+    </section>
   );
 };

@@ -4,23 +4,24 @@ import { Certification } from "@/types/portfolio";
 
 export const certifications: Certification[] = [
   {
-    title: "IT Specialist - Data Analytics",
+    title: "IT Specialist — Data Analytics",
     issuer: "Certiport (Pearson VUE)",
-    icon: <Award size={28} />,
+    icon: <Award size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "Proctored certification validating foundational knowledge and skills in data manipulation, SQL & relational databases, analysis, visualization, statistics, and responsible analytics practices.",
+      "Proctored certification validating foundational skills in data manipulation, SQL and relational databases, analysis, visualization, statistics, and responsible analytics practices.",
     image: "/images/certifications/cert13.png",
-    credential: "https://www.credly.com/badges/7b325661-ef72-42ce-b7da-f942473c9273/public_url",
+    credential:
+      "https://www.credly.com/badges/7b325661-ef72-42ce-b7da-f942473c9273/public_url",
     category: "Certification",
   },
   {
     title: "Data Analytics 101",
     issuer: "Simplilearn",
-    icon: <Award size={28} />,
+    icon: <Award size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "This course provide fundamentals about Excel, functions, vlookups, data sorting, pivot tables, and data analysis.",
+      "Covers fundamentals of Excel, functions, VLOOKUPs, data sorting, pivot tables, and exploratory data analysis.",
     image: "/images/certifications/cert12.png",
     credential:
       "https://lms.simplilearn.com/courses/5990/Data%20Analyst%20101/certificate/download-skillup",
@@ -28,11 +29,11 @@ export const certifications: Certification[] = [
   },
   {
     title: "Microsoft AI Course: Azure AI Fundamentals",
-    issuer: "TESDA ONLINE PROGRAM",
-    icon: <ShieldCheck size={28} />,
+    issuer: "TESDA Online Program",
+    icon: <ShieldCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "This course provide fundamentals about Microsoft Azure AI.",
+      "Introductory coursework covering core concepts and workloads in Microsoft Azure AI.",
     image: "/images/certifications/cert11.jpg",
     credential: "#",
     category: "Certification",
@@ -40,10 +41,10 @@ export const certifications: Certification[] = [
   {
     title: "IITP (TOPCIT)",
     issuer: "IITP",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "IT Professional Competency Test (TOPCIT) is a Korean IT certification program.",
+      "IT Professional Competency Test (TOPCIT), a standardized Korean IT competency assessment covering software development, databases, and systems.",
     image: "/images/certifications/cert10.jpg",
     credential: "#",
     category: "Certification",
@@ -51,10 +52,10 @@ export const certifications: Certification[] = [
   {
     title: "Agent Fundamentals",
     issuer: "Google",
-    icon: <Award size={28} />,
+    icon: <Award size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "This course introduces the fundamentals of AI Agents, how they differ from LLM APIs, and where they add value in the real world.",
+      "Introduces the fundamentals of AI agents, how they differ from standard LLM APIs, and where they add practical value in production workflows.",
     image: "/images/badges/badge3.jpg",
     credential:
       "https://www.skills.google/public_profiles/b1f37c59-8b3b-49db-8249-d692905fa6d9/badges/22848932",
@@ -63,22 +64,22 @@ export const certifications: Certification[] = [
   {
     title: "Introduction to Generative AI",
     issuer: "Google",
-    icon: <Star size={28} />,
+    icon: <Star size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "This is an introductory level microlearning course aimed at explaining what Generative AI is, how it is used, and how it differs from traditional machine learning methods. It also covers Google Tools to help you develop your own Gen AI apps.",
+      "Introductory microlearning course explaining how generative AI works, how it differs from traditional machine learning methods, and Google tools for building generative AI apps.",
     image: "/images/badges/badge2.jpg",
     credential:
       "https://www.skills.google/public_profiles/b1f37c59-8b3b-49db-8249-d692905fa6d9/badges/22684019",
     category: "Badge",
   },
   {
-    title: "Professional Machine Learning Engineer Guide Study",
+    title: "Professional Machine Learning Engineer Study Guide",
     issuer: "Google",
-    icon: <Star size={28} />,
+    icon: <Star size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "This course helps learners create a study plan for the PMLE (Professional Machine Learning Engineer) certification exam. Learners explore the breadth and scope of the domains covered in the exam. Learners assess their exam readiness and create their individual study plan.",
+      "Structured preparation guide exploring the scope of domains covered in the Professional Machine Learning Engineer (PMLE) certification exam.",
     image: "/images/badges/badge1.jpg",
     credential:
       "https://www.skills.google/public_profiles/b1f37c59-8b3b-49db-8249-d692905fa6d9/badges/20606343",
@@ -87,10 +88,10 @@ export const certifications: Certification[] = [
   {
     title: "Agile Project Management",
     issuer: "HP LIFE",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "HP LIFE Online Course on Agile Project Management to make better decisions.",
+      "HP LIFE course covering Agile methodologies, iterative planning, and team collaboration workflows.",
     image: "/images/certifications/cert8.jpg",
     credential: "#",
     category: "Certification",
@@ -98,10 +99,10 @@ export const certifications: Certification[] = [
   {
     title: "Data Science & Analytics",
     issuer: "HP LIFE",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "HP LIFE Online Course on Data Science & Analytics to make better decisions.",
+      "HP LIFE course on applying data science and analytics practices to inform operational decisions.",
     image: "/images/certifications/cert7.jpg",
     credential: "#",
     category: "Certification",
@@ -109,10 +110,10 @@ export const certifications: Certification[] = [
   {
     title: "Critical Thinking in the AI Era",
     issuer: "HP LIFE",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "HP LIFE Online Course on Critical Thinking in the AI Era to make better decisions.",
+      "HP LIFE course focused on evaluating AI-assisted outputs critically and making sound technical decisions.",
     image: "/images/certifications/cert4.jpg",
     credential: "#",
     category: "Certification",
@@ -120,10 +121,10 @@ export const certifications: Certification[] = [
   {
     title: "AI for Business Professionals",
     issuer: "HP LIFE",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "AI's role in the workplace and how it can be used to improve business processes.",
+      "Explores AI’s role in the workplace and practical ways to streamline business processes.",
     image: "/images/certifications/cert6.jpg",
     credential: "#",
     category: "Certification",
@@ -131,53 +132,54 @@ export const certifications: Certification[] = [
   {
     title: "AI for Beginners",
     issuer: "HP LIFE",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "An online course on basic understanding of the impact of AI on the technological landscape.",
+      "Foundational course on artificial intelligence concepts and how they shape modern software.",
     image: "/images/certifications/cert5.jpg",
     credential: "#",
     category: "Certification",
   },
   {
-    title: "HTML CSS JAVASCRIPT HANDS ON",
+    title: "HTML, CSS & JavaScript Hands-On",
     issuer: "Ethel Programming Computer Programming Services",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2026",
     description:
-      "This is an introductory level microlearning course aimed at explaining what HTML, CSS, and JavaScript are, how they are used, and how they differ from traditional programming methods.",
+      "Hands-on workshop covering core web fundamentals across HTML structure, CSS styling, and interactive JavaScript.",
     image: "/images/certifications/cert9.png",
     credential: "#",
     category: "Certification",
   },
   {
     title: "Java Software Engineering 1",
-    issuer: "CODECHUM",
-    icon: <BadgeCheck size={28} />,
+    issuer: "CodeChum",
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2025",
     description:
-      "Introduction to Java and its role in software engineering.",
+      "Introduction to Java syntax, object-oriented fundamentals, and software engineering principles.",
     image: "/images/certifications/cert3.jpg",
     credential: "#",
     category: "Certification",
   },
   {
-    title: "HANDS ON FIGMA UI/UX DESIGN WORKSHOP",
+    title: "Hands-On Figma UI/UX Design Workshop",
     issuer: "Computer Programming Services",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2025",
-    description: "Hands-on workshop on Figma UI/UX design.",
+    description:
+      "Practical workshop on wireframing, prototyping, and component systems in Figma.",
     image: "/images/certifications/cert2.jpg",
     credential: "#",
     category: "Certification",
   },
   {
-    title: "THE ROLE OF CLOUD IN AI AND BIG DATA",
+    title: "The Role of Cloud in AI and Big Data",
     issuer: "Computer Programming Services",
-    icon: <BadgeCheck size={28} />,
+    icon: <BadgeCheck size={20} strokeWidth={1.75} />,
     year: "2025",
     description:
-      "Introduction to Cloud Computing and its role in AI and Big Data.",
+      "Seminar covering cloud computing infrastructure and how it supports AI and large-scale data pipelines.",
     image: "/images/certifications/cert1.jpg",
     credential: "#",
     category: "Certification",

@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kean Salvahan | Data Analytics, QA & Automation",
+  title: "Kean Salvahan — Data Analytics, QA & Automation",
   description:
-    "Portfolio of Kean Gabriel Salvahan - Specializing in Data Analytics, Quality Assurance (QA), and Automation.",
+    "Portfolio of Kean Gabriel Salvahan, Computer Science student specializing in data analytics, quality assurance (QA), and test automation.",
 };
 
 export default function RootLayout({

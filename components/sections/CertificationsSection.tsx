@@ -4,7 +4,6 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  fadeUp,
   certSlideVariants,
   certCardItemVariants,
 } from "@/lib/animations";
@@ -12,7 +11,6 @@ import { certifications } from "@/data/certifications";
 import { Certification } from "@/types/portfolio";
 
 type CertificationsSectionProps = {
-  isDark: boolean;
   isMobile: boolean;
   certPage: number;
   certDirection: number;
@@ -21,7 +19,6 @@ type CertificationsSectionProps = {
 };
 
 export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
-  isDark,
   isMobile,
   certPage,
   certDirection,
@@ -38,32 +35,24 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
 
   return (
     <section id="certifications" className="scroll-mt-28">
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={fadeUp}
-        className="mb-8 space-y-1.5"
-      >
-        <p className="text-xs font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-          Credentials
-        </p>
-        <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-current">
-          Certifications & Badges{" "}
-          <span className="text-zinc-400 dark:text-zinc-500 font-normal text-xl">
+      <div className="mb-8 space-y-2">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="text-2xl sm:text-[30px] font-semibold tracking-[-0.02em] leading-[1.15] text-[var(--text-base)]">
+            Certifications &amp; badges
+          </h2>
+          <span className="font-mono text-sm text-[var(--text-muted)] tabular-nums">
             ({certifications.length})
           </span>
-        </h3>
-        <p className="text-zinc-600 dark:text-zinc-400 text-xs sm:text-sm">
-          Official certifications, program completions, and professional badges
-          earned across data analytics, computer science, and intelligent
-          systems.
+        </div>
+        <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-muted)] max-w-2xl">
+          Proctored certifications, program completions, and badges earned
+          across data analytics, computer science, and intelligent systems.
         </p>
-      </motion.div>
+      </div>
 
       {/* Paginated grid */}
       <div className="relative overflow-hidden">
-        <AnimatePresence mode="wait" custom={certDirection}>
+        <AnimatePresence mode="wait" custom={certDirection} initial={false}>
           <motion.div
             key={`${isMobile ? "m" : "d"}-${currentCertPage}`}
             custom={certDirection}
@@ -76,55 +65,60 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
             {visible.map((cert) => {
               const isBadge = cert.category === "Badge";
               return (
-                <motion.div
+                <motion.button
+                  type="button"
                   key={cert.title}
                   variants={certCardItemVariants}
                   onClick={() => onSelectCert(cert)}
-                  className={`group flex items-center gap-3.5 p-4 rounded-xl border transition-colors cursor-pointer ${
-                    isDark
-                      ? "bg-[#111113] border-zinc-800 hover:border-zinc-600"
-                      : "bg-white border-zinc-200 hover:border-zinc-400"
-                  }`}
+                  style={{
+                    background: "var(--bg-card)",
+                    borderColor: "var(--border-color)",
+                    boxShadow: "var(--shadow-card)",
+                  }}
+                  className="group w-full text-left flex items-center gap-3.5 p-4 rounded-xl border hover:border-[var(--border-strong)] active:scale-[0.985] transition-[transform,border-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   {/* Icon Box */}
                   <div
-                    className={`p-2.5 rounded-lg border shrink-0 transition-colors ${
-                      isDark
-                        ? "bg-zinc-900 border-zinc-800 text-zinc-300 group-hover:text-white"
-                        : "bg-zinc-50 border-zinc-200 text-zinc-700 group-hover:text-zinc-950"
-                    }`}
+                    style={{
+                      background: "var(--bg-subtle)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                    className="h-10 w-10 inline-flex items-center justify-center rounded-lg border shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--text-base)] transition-colors duration-150"
                   >
                     {cert.icon}
                   </div>
 
                   {/* Text Content */}
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-xs leading-snug truncate text-current">
+                    <p className="font-semibold text-[13px] leading-snug line-clamp-1 text-[var(--text-base)]">
                       {cert.title}
                     </p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-1">
                       {cert.issuer}
                     </p>
-                    <div className="flex items-center justify-between mt-2 gap-2">
-                      <p className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-baseline justify-between mt-2 gap-2">
+                      <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                         {cert.year}
-                      </p>
+                      </span>
                       <span
-                        className={`shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                        style={
                           isBadge
-                            ? isDark
-                              ? "bg-zinc-800 text-zinc-200"
-                              : "bg-zinc-200/80 text-zinc-800"
-                            : isDark
-                            ? "bg-zinc-900 text-zinc-400 border border-zinc-800"
-                            : "bg-zinc-100 text-zinc-600"
-                        }`}
+                            ? {
+                                background: "var(--accent-soft)",
+                                color: "var(--accent)",
+                              }
+                            : {
+                                background: "var(--bg-subtle)",
+                                color: "var(--text-muted)",
+                              }
+                        }
+                        className="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md trim-cap"
                       >
                         {isBadge ? "Badge" : "Certificate"}
                       </span>
                     </div>
                   </div>
-                </motion.div>
+                </motion.button>
               );
             })}
           </motion.div>
@@ -135,52 +129,60 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
           <div className="flex items-center justify-between mt-6">
             {/* Prev */}
             <button
+              type="button"
               onClick={() => goToCertPage(Math.max(currentCertPage - 1, 0))}
               disabled={currentCertPage === 0}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${
-                isDark
-                  ? "bg-[#111113] text-zinc-200 border-zinc-800 hover:bg-zinc-900"
-                  : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-              }`}
+              style={{
+                background: "var(--bg-card)",
+                borderColor: "var(--border-color)",
+                boxShadow: "var(--shadow-card)",
+              }}
+              className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed transition-[transform,border-color,color] duration-150 cursor-pointer"
             >
-              <ChevronLeft size={14} strokeWidth={2} />
-              Prev
+              <ChevronLeft size={14} strokeWidth={1.75} />
+              <span>Previous</span>
             </button>
 
-            {/* Page dots */}
-            <div className="flex items-center gap-2">
-              {Array.from({ length: totalPages }).map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => goToCertPage(idx)}
-                  aria-label={`Go to page ${idx + 1}`}
-                  className={`rounded-full transition-all duration-200 cursor-pointer ${
-                    idx === currentCertPage
-                      ? isDark
-                        ? "w-5 h-2 bg-zinc-100"
-                        : "w-5 h-2 bg-zinc-900"
-                      : isDark
-                      ? "w-2 h-2 bg-zinc-700 hover:bg-zinc-500"
-                      : "w-2 h-2 bg-zinc-300 hover:bg-zinc-500"
-                  }`}
-                />
-              ))}
+            {/* Page dots — expanded hit targets via pseudo-elements */}
+            <div className="flex items-center gap-3">
+              {Array.from({ length: totalPages }).map((_, idx) => {
+                const active = idx === currentCertPage;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => goToCertPage(idx)}
+                    aria-label={`Go to page ${idx + 1}`}
+                    aria-current={active ? "page" : undefined}
+                    style={{
+                      background: active
+                        ? "var(--accent)"
+                        : "var(--border-strong)",
+                    }}
+                    className={`relative after:absolute after:-inset-3 after:content-[''] h-2 rounded-full transition-[width,background-color] duration-200 ease-out cursor-pointer ${
+                      active ? "w-6" : "w-2 hover:opacity-80"
+                    }`}
+                  />
+                );
+              })}
             </div>
 
             {/* Next */}
             <button
+              type="button"
               onClick={() =>
                 goToCertPage(Math.min(currentCertPage + 1, totalPages - 1))
               }
               disabled={currentCertPage >= totalPages - 1}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${
-                isDark
-                  ? "bg-[#111113] text-zinc-200 border-zinc-800 hover:bg-zinc-900"
-                  : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-              }`}
+              style={{
+                background: "var(--bg-card)",
+                borderColor: "var(--border-color)",
+                boxShadow: "var(--shadow-card)",
+              }}
+              className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed transition-[transform,border-color,color] duration-150 cursor-pointer"
             >
-              Next
-              <ChevronRight size={14} strokeWidth={2} />
+              <span>Next</span>
+              <ChevronRight size={14} strokeWidth={1.75} />
             </button>
           </div>
         )}

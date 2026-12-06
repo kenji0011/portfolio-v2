@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -24,12 +25,7 @@ export default function Portfolio() {
   const [certDirection, setCertDirection] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
   const [isDark, setIsDark] = useState(true);
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.innerWidth < 768;
-    }
-    return false;
-  });
+  const [isMobile, setIsMobile] = useState(false);
 
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -59,9 +55,21 @@ export default function Portfolio() {
     const handleScroll = () => {
       setShowBackToTop(window.scrollY > 400);
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Lock background scroll while a modal is open
+  useEffect(() => {
+    const hasOpenModal = Boolean(selectedProject || selectedCert || isZoomed);
+    if (!hasOpenModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedProject, selectedCert, isZoomed]);
 
   const toggleTheme = () => {
     setIsDark((prev) => {
@@ -82,95 +90,95 @@ export default function Portfolio() {
   };
 
   return (
-    <div
-      data-theme={isDark ? "dark" : "light"}
-      style={{ background: "var(--bg-page)", color: "var(--text-base)" }}
-      className={`relative min-h-screen font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-x-hidden ${
-        isDark ? "dark" : ""
-      }`}
-    >
-      {/* Navigation */}
-      <Navbar
-        isDark={isDark}
-        toggleTheme={toggleTheme}
-        mobileMenuOpen={mobileMenuOpen}
-        setMobileMenuOpen={setMobileMenuOpen}
-        showBrand={showNavName}
-      />
-
-      <main className="relative z-10 max-w-5xl mx-auto px-6 pt-28 pb-24 space-y-28">
-        {/* Hero */}
-        <HeroSection
+    <MotionConfig reducedMotion="user">
+      <div
+        data-theme={isDark ? "dark" : "light"}
+        style={{ background: "var(--bg-page)", color: "var(--text-base)" }}
+        className={`relative min-h-[100dvh] font-sans overflow-x-clip ${
+          isDark ? "dark" : ""
+        }`}
+      >
+        {/* Navigation */}
+        <Navbar
           isDark={isDark}
-          isNameInNav={showNavName}
-          onNameScrolledChange={setShowNavName}
+          toggleTheme={toggleTheme}
+          mobileMenuOpen={mobileMenuOpen}
+          setMobileMenuOpen={setMobileMenuOpen}
+          showBrand={showNavName}
         />
 
-        {/* Skills & Interests */}
-        <ExpertiseSection isDark={isDark} />
+        <main className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 pt-28 pb-24 space-y-24 sm:space-y-28">
+          {/* Hero */}
+          <HeroSection
+            isDark={isDark}
+            isNameInNav={showNavName}
+            onNameScrolledChange={setShowNavName}
+          />
 
-        {/* Tech Stack */}
-        <TechStackSection />
+          {/* Skills & Interests */}
+          <ExpertiseSection />
 
-        {/* GitHub Activity */}
-        <GithubActivitySection isDark={isDark} />
+          {/* Tech Stack */}
+          <TechStackSection />
 
-        {/* Featured Projects */}
-        <ProjectsSection
-          isDark={isDark}
-          showAllProjects={showAllProjects}
-          setShowAllProjects={setShowAllProjects}
+          {/* GitHub Activity */}
+          <GithubActivitySection isDark={isDark} />
+
+          {/* Featured Projects */}
+          <ProjectsSection
+            showAllProjects={showAllProjects}
+            setShowAllProjects={setShowAllProjects}
+            onSelectProject={handleSelectProject}
+          />
+
+          {/* Certifications */}
+          <CertificationsSection
+            isMobile={isMobile}
+            certPage={certPage}
+            certDirection={certDirection}
+            goToCertPage={goToCertPage}
+            onSelectCert={setSelectedCert}
+          />
+
+          {/* Contact */}
+          <ContactSection />
+        </main>
+
+        {/* Project Detail Modal */}
+        <ProjectModal
+          selectedProject={selectedProject}
+          onClose={() => setSelectedProject(null)}
           onSelectProject={handleSelectProject}
-        />
-
-        {/* Certifications */}
-        <CertificationsSection
+          galleryIndex={galleryIndex}
+          setGalleryIndex={setGalleryIndex}
+          isZoomed={isZoomed}
+          setIsZoomed={setIsZoomed}
           isDark={isDark}
-          isMobile={isMobile}
-          certPage={certPage}
-          certDirection={certDirection}
-          goToCertPage={goToCertPage}
-          onSelectCert={setSelectedCert}
         />
 
-        {/* Contact */}
-        <ContactSection isDark={isDark} />
-      </main>
+        {/* Fullscreen Image Zoom Overlay */}
+        <ImageZoomModal
+          isZoomed={isZoomed}
+          onClose={() => setIsZoomed(false)}
+          project={selectedProject}
+          galleryIndex={galleryIndex}
+        />
 
-      {/* Project Detail Modal */}
-      <ProjectModal
-        selectedProject={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onSelectProject={handleSelectProject}
-        galleryIndex={galleryIndex}
-        setGalleryIndex={setGalleryIndex}
-        setIsZoomed={setIsZoomed}
-        isDark={isDark}
-      />
+        {/* Certification Modal */}
+        <CertificationModal
+          selectedCert={selectedCert}
+          onClose={() => setSelectedCert(null)}
+          isDark={isDark}
+        />
 
-      {/* Fullscreen Image Zoom Overlay */}
-      <ImageZoomModal
-        isZoomed={isZoomed}
-        onClose={() => setIsZoomed(false)}
-        project={selectedProject}
-        galleryIndex={galleryIndex}
-      />
+        {/* Floating Back to Top Button */}
+        <BackToTop
+          show={showBackToTop && !selectedProject && !selectedCert && !isZoomed}
+        />
 
-      {/* Certification Modal */}
-      <CertificationModal
-        selectedCert={selectedCert}
-        onClose={() => setSelectedCert(null)}
-        isDark={isDark}
-      />
-
-      {/* Floating Back to Top Button */}
-      <BackToTop
-        show={showBackToTop && !selectedProject && !selectedCert && !isZoomed}
-        isDark={isDark}
-      />
-
-      {/* Footer */}
-      <Footer />
-    </div>
+        {/* Footer */}
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }

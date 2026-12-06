@@ -7,6 +7,7 @@ export type Project = {
   tags: string[];
   icon: React.ReactNode;
   image: string | null;
+  imageFit?: "cover" | "contain";
   gallery?: string[];
   github: string;
   live: string;

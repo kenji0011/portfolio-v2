@@ -1,120 +1,108 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { fadeUp, staggerContainer } from "@/lib/animations";
 import { coreSkills, softSkills } from "@/data/skills";
 
-type ExpertiseSectionProps = {
-  isDark: boolean;
-};
-
-export const ExpertiseSection: React.FC<ExpertiseSectionProps> = ({ isDark }) => {
+export const ExpertiseSection: React.FC = () => {
   return (
-    <motion.section
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
-      variants={staggerContainer}
-      className="scroll-mt-28"
-    >
-      <motion.div variants={fadeUp} className="mb-8 space-y-1.5">
-        <p className="text-xs font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-          Capabilities
+    <section className="scroll-mt-28">
+      <div className="mb-8 space-y-2">
+        <h2 className="text-2xl sm:text-[30px] font-semibold tracking-[-0.02em] leading-[1.15] text-[var(--text-base)]">
+          Skills &amp; focus areas
+        </h2>
+        <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-muted)] max-w-xl">
+          Combining an analytics foundation with structured quality assurance
+          and repeatable automation practices.
         </p>
-        <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-current">
-          Skills & Interests
-        </h3>
-      </motion.div>
+      </div>
 
-      <motion.div variants={fadeUp} className="grid md:grid-cols-2 gap-6">
-        {/* Left — Skills & Interests */}
-        <div
-          className={`rounded-xl border p-6 sm:p-7 ${
-            isDark
-              ? "bg-[#111113] border-zinc-800"
-              : "bg-white border-zinc-200"
-          }`}
-        >
-          <h4 className="text-sm font-semibold tracking-tight text-current mb-5">
-            Focus Areas
-          </h4>
-          <div className="space-y-3.5">
-            {coreSkills.map((item) => (
-              <div
-                key={item.title}
-                className={`flex gap-3.5 items-start p-4 rounded-lg border ${
-                  isDark
-                    ? "border-zinc-800/80 bg-zinc-900/40"
-                    : "border-zinc-200/80 bg-zinc-50/70"
-                }`}
-              >
+      {/* Grouped with spacing and hairline dividers instead of nested cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left — Primary Focus Areas */}
+        <div className="lg:col-span-7">
+          <h3 className="text-sm font-medium text-[var(--text-muted)] mb-3">
+            Technical focus
+          </h3>
+          <div
+            style={{ borderColor: "var(--border-subtle)" }}
+            className="divide-y border-t border-b"
+          >
+            {coreSkills.map((item) => {
+              const isPrimary = item.badge === "Primary focus";
+              return (
                 <div
-                  className={`p-2 rounded-lg border shrink-0 mt-0.5 ${
-                    isDark
-                      ? "border-zinc-800 bg-zinc-900 text-zinc-200"
-                      : "border-zinc-200 bg-white text-zinc-800"
-                  }`}
+                  key={item.title}
+                  style={{ borderColor: "var(--border-subtle)" }}
+                  className="flex gap-4 items-start py-5"
                 >
-                  {item.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <h5 className="text-sm font-semibold text-current">
-                      {item.title}
-                    </h5>
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
-                          item.badge === "Core Skill"
-                            ? isDark
-                              ? "bg-zinc-100 text-zinc-950"
-                              : "bg-zinc-900 text-white"
-                            : isDark
-                            ? "bg-zinc-800 text-zinc-300"
-                            : "bg-zinc-200/80 text-zinc-700"
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
+                  <div
+                    style={
+                      isPrimary
+                        ? {
+                            background: "var(--accent-soft)",
+                            color: "var(--accent)",
+                            borderColor: "var(--accent-border)",
+                          }
+                        : {
+                            background: "var(--bg-subtle)",
+                            color: "var(--text-secondary)",
+                            borderColor: "var(--border-subtle)",
+                          }
+                    }
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-lg border shrink-0 mt-0.5"
+                  >
+                    {item.icon}
                   </div>
-                  <p className="text-xs leading-relaxed mt-1.5 text-zinc-600 dark:text-zinc-400">
-                    {item.desc}
-                  </p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                      <h4 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-base)]">
+                        {item.title}
+                      </h4>
+                      {item.badge && (
+                        <span
+                          style={
+                            isPrimary
+                              ? { color: "var(--accent)" }
+                              : { color: "var(--text-muted)" }
+                          }
+                          className="text-xs font-medium shrink-0 trim-cap"
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm leading-relaxed mt-1.5 text-[var(--text-secondary)]">
+                      {item.desc}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Right — Soft Skills */}
-        <div
-          className={`rounded-xl border p-6 sm:p-7 ${
-            isDark
-              ? "bg-[#111113] border-zinc-800"
-              : "bg-white border-zinc-200"
-          }`}
-        >
-          <h4 className="text-sm font-semibold tracking-tight text-current mb-5">
-            Soft Skills
-          </h4>
+        {/* Right — Working Strengths */}
+        <div className="lg:col-span-5">
+          <h3 className="text-sm font-medium text-[var(--text-muted)] mb-4">
+            Working strengths
+          </h3>
           <div className="flex flex-wrap gap-2">
             {softSkills.map((skill) => (
               <span
                 key={skill}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                  isDark
-                    ? "bg-zinc-900/50 text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white"
-                    : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-300 hover:text-zinc-950"
-                }`}
+                style={{
+                  background: "var(--bg-card)",
+                  borderColor: "var(--border-color)",
+                  boxShadow: "var(--shadow-card)",
+                }}
+                className="px-3.5 py-2 rounded-lg border text-[13px] font-medium text-[var(--text-secondary)] trim-cap"
               >
                 {skill}
               </span>
             ))}
           </div>
         </div>
-      </motion.div>
-    </motion.section>
+      </div>
+    </section>
   );
 };

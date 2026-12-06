@@ -7,105 +7,123 @@ import { Project } from "@/types/portfolio";
 
 type ProjectCardItemProps = {
   project: Project;
-  cardHover?: { y: number; scale: number };
   className?: string;
   onClick?: () => void;
-  isDark: boolean;
 };
 
 export const ProjectCardItem: React.FC<ProjectCardItemProps> = ({
   project,
   className = "",
   onClick,
-  isDark,
-}) => (
-  <div
-    onClick={onClick}
-    className={`group flex flex-col shrink-0 border rounded-xl overflow-hidden transition-colors duration-200 cursor-pointer ${
-      isDark
-        ? "bg-[#111113] border-zinc-800 hover:border-zinc-600"
-        : "bg-white border-zinc-200 hover:border-zinc-400"
-    } ${className}`}
-  >
-    {/* Project image banner */}
-    {project.image ? (
-      <div
-        className={`relative w-full h-44 overflow-hidden shrink-0 border-b ${
-          isDark
-            ? "bg-zinc-900 border-zinc-800"
-            : "bg-zinc-100 border-zinc-200"
-        }`}
-      >
-        <Image
-          src={project.image}
-          alt={project.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 350px"
-          className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
-        />
-      </div>
-    ) : (
-      <div
-        className={`w-full h-40 shrink-0 flex items-center justify-center border-b ${
-          isDark
-            ? "bg-zinc-900/50 border-zinc-800"
-            : "bg-zinc-50 border-zinc-200"
-        }`}
-      >
-        <div
-          className={`p-3.5 rounded-lg border ${
-            isDark
-              ? "border-zinc-800 bg-zinc-900 text-zinc-300"
-              : "border-zinc-200 bg-white text-zinc-700"
-          }`}
-        >
-          {project.icon}
-        </div>
-      </div>
-    )}
+}) => {
+  const isContain = project.imageFit === "contain";
 
-    <div className="flex flex-col flex-1 p-5">
-      <div className="flex justify-between items-start gap-2 mb-2">
-        <h4 className="text-base font-semibold tracking-tight leading-snug text-current">
-          {project.title}
-        </h4>
-        {project.github !== "#" && (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className={`p-1.5 border rounded-lg shrink-0 transition-colors ${
-              isDark
-                ? "border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-900"
-                : "border-zinc-200 text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100"
-            }`}
-            aria-label="GitHub Repository"
+  return (
+    /* Hover stationary parent, move inner surface to avoid pointer edge jitter */
+    <div className={`group shrink-0 rounded-2xl ${className}`}>
+      <article
+        style={{
+          background: "var(--bg-card)",
+          borderColor: "var(--border-color)",
+          boxShadow: "var(--shadow-card)",
+        }}
+        className="relative h-full flex flex-col border rounded-2xl p-2 group-hover:-translate-y-1 group-hover:border-[var(--border-strong)] group-active:scale-[0.985] has-[>div>div>h3>button:focus-visible]:ring-2 has-[>div>div>h3>button:focus-visible]:ring-[var(--accent)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
+      >
+        {/* Concentric media frame: outer 16px - 8px padding = 8px inner radius */}
+        {project.image ? (
+          <div
+            style={{
+              background: "var(--bg-subtle)",
+              borderColor: "var(--border-subtle)",
+            }}
+            className="relative w-full h-44 overflow-hidden shrink-0 rounded-lg border"
           >
-            <Github size={15} />
-          </a>
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              sizes="(max-width: 768px) 85vw, 350px"
+              className={
+                isContain
+                  ? "object-contain p-4 group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+                  : "object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+              }
+            />
+          </div>
+        ) : (
+          <div
+            style={{
+              background: "var(--bg-subtle)",
+              borderColor: "var(--border-subtle)",
+            }}
+            className="w-full h-44 shrink-0 flex items-center justify-center rounded-lg border"
+          >
+            <div
+              style={{
+                background: "var(--bg-card)",
+                borderColor: "var(--border-color)",
+              }}
+              className="p-3.5 rounded-lg border text-[var(--text-secondary)]"
+            >
+              {project.icon}
+            </div>
+          </div>
         )}
-      </div>
 
-      <p className="text-xs mb-4 leading-relaxed flex-1 text-zinc-600 dark:text-zinc-400">
-        {project.description}
-      </p>
+        <div className="flex flex-col flex-1 px-3 pt-4 pb-3">
+          <div className="flex justify-between items-start gap-2.5 mb-2">
+            <h3 className="text-[15px] font-semibold tracking-[-0.01em] leading-snug text-[var(--text-base)] min-w-0">
+              {/* Accessible stretched card trigger — avoids nested interactive elements */}
+              <button
+                type="button"
+                onClick={onClick}
+                className="text-left line-clamp-1 cursor-pointer focus-visible:outline-none after:absolute after:inset-0 after:content-[''] after:rounded-2xl"
+              >
+                {project.title}
+              </button>
+            </h3>
+            {project.github !== "#" && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ borderColor: "var(--border-color)" }}
+                className="relative z-10 after:absolute after:-inset-2 after:content-[''] h-7 w-7 inline-flex items-center justify-center border rounded-md shrink-0 text-[var(--text-muted)] hover:text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.95] transition-[transform,background-color,border-color,color] duration-150"
+                aria-label={`View ${project.title} source on GitHub`}
+              >
+                <Github size={14} strokeWidth={1.75} />
+              </a>
+            )}
+          </div>
 
-      {/* Tags */}
-      <div className="flex flex-wrap gap-1.5 mt-auto">
-        {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
-              isDark
-                ? "bg-zinc-900 text-zinc-400 border border-zinc-800"
-                : "bg-zinc-100 text-zinc-600"
-            }`}
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
+          <p className="text-[13px] mb-4 leading-[1.6] flex-1 text-[var(--text-secondary)] line-clamp-3">
+            {project.description}
+          </p>
+
+          {/* Tags & Year */}
+          <div className="flex items-center justify-between gap-2 mt-auto pt-1">
+            <div className="flex flex-wrap gap-1.5">
+              {project.tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag}
+                  style={{
+                    background: "var(--bg-subtle)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                  className="px-2 py-0.5 rounded-md border text-[11px] font-medium text-[var(--text-muted)] trim-cap"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            {project.date && (
+              <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums shrink-0">
+                {project.date}
+              </span>
+            )}
+          </div>
+        </div>
+      </article>
     </div>
-  </div>
-);
+  );
+};
