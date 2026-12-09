@@ -10,7 +10,7 @@ export const certifications: Certification[] = [
     year: "2026",
     description:
       "Proctored certification validating foundational skills in data manipulation, SQL and relational databases, analysis, visualization, statistics, and responsible analytics practices.",
-    image: "/images/certifications/cert13.png",
+    image: "/images/certifications/cert13.jpg",
     credential:
       "https://www.credly.com/badges/7b325661-ef72-42ce-b7da-f942473c9273/public_url",
     category: "Certification",
