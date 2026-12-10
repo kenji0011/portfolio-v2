@@ -202,7 +202,7 @@ const projectsChronological: Project[] = [
       "/images/projects/koma-booth/koma-story.png",
     ],
     github: "https://github.com/kenji0011/photo-both.git",
-    live: "https://photo-both-ten.vercel.app",
+    live: "https://koma-booth.vercel.app",
     date: "2026",
   },
 ];
