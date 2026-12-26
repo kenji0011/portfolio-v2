@@ -4,34 +4,18 @@ import { CoreSkill } from "@/types/portfolio";
 
 export const coreSkills: CoreSkill[] = [
   {
-    title: "Data analytics & insights",
+    title: "Data analytics & modeling",
     icon: <BarChart3 size={18} strokeWidth={1.75} />,
-    desc: "Extracting actionable insights from relational databases, auditing data integrity, and building reporting dashboards with SQL, PostgreSQL, Pandas, and Power BI.",
-    badge: "Primary focus",
+    desc: "SQL, PostgreSQL, Pandas, and simulation dashboards built for clear operational decisions.",
   },
   {
-    title: "Quality assurance (QA) & testing",
+    title: "Quality assurance & verification",
     icon: <CheckCircle2 size={18} strokeWidth={1.75} />,
-    desc: "Developing structured testing habits around test case design, system workflow analysis, edge-case verification, and software reliability for OJT.",
-    badge: "Building toward",
+    desc: "Structured test design, schema integrity checks, and edge-case validation across web and mobile.",
   },
   {
-    title: "Workflow & test automation",
+    title: "AI-assisted test automation",
     icon: <Workflow size={18} strokeWidth={1.75} />,
-    desc: "Learning test automation frameworks (Selenium and PyTest), CI/CD pipelines, and automated scripting to reduce repetitive manual checks.",
-    badge: "Building toward",
+    desc: "Using AI-driven automated testing and live browser verification to catch regressions, broken flows, and layout issues faster.",
   },
-];
-
-export const softSkills: string[] = [
-  "Attention to detail",
-  "System workflow analysis",
-  "Root cause analysis",
-  "Agile & Scrum",
-  "Critical thinking",
-  "Problem solving",
-  "Clear communication",
-  "Continuous learning",
-  "Time management",
-  "Team collaboration",
 ];

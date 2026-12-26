@@ -12,15 +12,28 @@ import { Project } from "@/types/portfolio";
 // Listed oldest -> newest; append new projects at the bottom.
 const projectsChronological: Project[] = [
   {
+    slug: "shueys-kamote-chips",
     title: "Shuey’s Kamote Chips",
     description:
-      "My first college software project — a C# and Windows Forms inventory system for a small business supporting adding, editing, deleting, and searching stock.",
+      "C# Windows Forms inventory system for small-business stock tracking and search.",
     longDescription:
-      "This was my very first software project during college. Built with C# and Windows Forms, it served as a practical introduction to desktop application development. The system provided full CRUD functionality — allowing the business owner to manage product listings, track stock levels, and search inventory quickly. It laid the foundation for my understanding of data persistence, UI layout, and event-driven programming.",
+      "Desktop inventory application built with C# and Windows Forms providing full CRUD management, stock tracking, and instant product search for a local business.",
+    caseStudy: {
+      role: "Desktop Application Developer",
+      highlights: [
+        "Built structured product CRUD workflows, live stock counts, and fast keyword filtering in C# Windows Forms.",
+        "Designed clear inventory views tailored for daily small-business stock updates.",
+      ],
+      qualityNote:
+        "Verified form input boundaries, zero-stock alerts, and duplicate product entry prevention.",
+    },
     tags: ["C#", "Windows Forms", "Inventory"],
+    categories: ["Desktop"],
     techIcons: ["csharp"],
     icon: <Cpu size={22} strokeWidth={1.75} />,
     image: "/images/projects/shueys-chips/shueyschips.jpg",
+    imageFit: "contain",
+    heroBackdrop: "#8E5A36",
     gallery: [
       "/images/projects/shueys-chips/shueyschips.jpg",
       "/images/projects/shueys-chips/dashboardshuey.png",
@@ -31,15 +44,28 @@ const projectsChronological: Project[] = [
     date: "2023",
   },
   {
-    title: "GetGoods — E-Commerce App",
+    slug: "getgoods-web",
+    title: "GetGoods — Web Store",
     description:
-      "Full-featured e-commerce web application enabling shoppers to browse products, manage a shopping cart, and complete checkout flows.",
+      "Responsive e-commerce web app with catalog browsing, cart state, and checkout.",
     longDescription:
-      "GetGoods is a full-featured e-commerce web application designed to simulate an end-to-end online shopping experience. Users can browse a product catalog, manage items in their cart, and walk through a checkout flow. The project focused on clean interface architecture, predictable cart state management, and responsive layouts across screen sizes.",
+      "End-to-end e-commerce storefront featuring product catalog views, predictable cart state management, order tracking, and responsive buyer and admin dashboards.",
+    caseStudy: {
+      role: "Frontend & UI Developer",
+      highlights: [
+        "Built buyer catalog browsing, cart state transitions, and responsive checkout flows.",
+        "Delivered companion admin views covering orders, products, sales summaries, and user accounts.",
+      ],
+      qualityNote:
+        "Checked responsive table layouts, cart total calculations, and cross-viewport navigation flows.",
+    },
     tags: ["Web app", "E-commerce", "UI/UX"],
+    categories: ["Web"],
     techIcons: ["javascript", "html5", "css3"],
     icon: <Brain size={22} strokeWidth={1.75} />,
     image: "/images/projects/getgoods-web/getgoodsapp.jpg",
+    imageFit: "contain",
+    heroBackdrop: "#4F4B6B",
     gallery: [
       "/images/projects/getgoods-web/getgoodsapp.jpg",
       "/images/projects/getgoods-web/ggdashboard.png",
@@ -53,15 +79,28 @@ const projectsChronological: Project[] = [
     date: "2024",
   },
   {
-    title: "GetGoods — Mobile Shopping App",
+    slug: "getgoods-mobile",
+    title: "GetGoods — Mobile App",
     description:
-      "Mobile-first redesign of the GetGoods storefront featuring dark-mode navigation, seller dashboards, and touch-friendly checkout flows.",
+      "Mobile-first shopping redesign with dark navigation and seller dashboards.",
     longDescription:
-      "A mobile-focused redesign of the GetGoods platform with a dark purple visual direction and revised components tailored for smaller screens. This variant explored mobile-first design principles, touch-friendly interactions, and clear visual hierarchy across buyer and seller views.",
-    tags: ["Mobile", "E-commerce", "UI/UX"],
+      "Mobile redesign of the GetGoods platform tailored for touch navigation, streamlined buyer checkout flows, and dedicated seller inventory dashboards.",
+    caseStudy: {
+      role: "Mobile UI & Flutter Developer",
+      highlights: [
+        "Rebuilt the GetGoods buyer experience for touch-first browsing, category discovery, and cart checkout.",
+        "Added dedicated seller management screens for listings, order status, and business metrics.",
+      ],
+      qualityNote:
+        "Audited touch target ergonomics and screen-to-screen navigation consistency across buyer and seller views.",
+    },
+    tags: ["Mobile", "Flutter", "UI/UX"],
+    categories: ["Mobile"],
     techIcons: ["flutter", "javascript"],
     icon: <Terminal size={22} strokeWidth={1.75} />,
     image: "/images/projects/getgoods-mobile/getgoodsapp.jpg",
+    imageFit: "contain",
+    heroBackdrop: "#5B5478",
     gallery: [
       "/images/projects/getgoods-mobile/getgoodsapp.jpg",
       "/images/projects/getgoods-mobile/ggmdash.jpg",
@@ -78,15 +117,28 @@ const projectsChronological: Project[] = [
     date: "2024",
   },
   {
+    slug: "kasangkap-hunt-chefbot",
     title: "Kasangkap-Hunt Chefbot",
     description:
-      "Recipe chatbot that matches natural-language ingredient queries to Philippine dishes and required cooking ingredients.",
+      "NLP recipe chatbot matching natural-language ingredients to Filipino dishes.",
     longDescription:
-      "Kasangkap-Hunt is an AI-powered recipe chatbot focused on Filipino cuisine. Users can type natural-language queries such as “What can I cook with pork and ginger?” and receive matching dishes along with required ingredients. The project introduced me to NLP preprocessing pipelines, intent classification, and conversational interface design.",
-    tags: ["Chatbot", "Machine learning", "Python"],
+      "Conversational recipe assistant built with Python and TensorFlow that parses natural-language ingredient queries and recommends matching Philippine dishes.",
+    caseStudy: {
+      role: "ML & NLP Developer",
+      highlights: [
+        "Normalized natural-language ingredient queries with a Python and TensorFlow preprocessing pipeline.",
+        "Mapped user intent to curated Filipino recipes and structured ingredient lookups.",
+      ],
+      qualityNote:
+        "Validated edge cases across varied ingredient phrasing and missing-ingredient prompts.",
+    },
+    tags: ["NLP", "TensorFlow", "Python"],
+    categories: ["Data & AI"],
     techIcons: ["python", "tensorflow", "pandas", "kaggle"],
     icon: <Terminal size={22} strokeWidth={1.75} />,
     image: "/images/projects/chefbot/chatbot.png",
+    imageFit: "contain",
+    heroBackdrop: "#9A7248",
     gallery: [
       "/images/projects/chefbot/chatbot.png",
       "/images/projects/chefbot/chefbotui.png",
@@ -96,16 +148,28 @@ const projectsChronological: Project[] = [
     date: "2025",
   },
   {
-    title: "Rockies Fitness Tracker App",
+    slug: "rockies-fitness-tracker",
+    title: "Rockies Fitness Tracker",
     description:
-      "Mobile fitness companion for logging daily workouts, setting personal targets, and tracking progress over time.",
+      "Mobile workout companion for logging sessions, goals, and activity history.",
     longDescription:
-      "Rockies is a fitness tracking mobile app designed to help users log workouts, set measurable fitness goals, and review their activity history over time with straightforward navigation and clean progress screens.",
-    tags: ["Mobile", "Flutter", "Firebase"],
+      "Flutter and Firebase mobile app for logging daily workouts, setting measurable targets, and reviewing personal fitness history.",
+    caseStudy: {
+      role: "Mobile App Developer",
+      highlights: [
+        "Built authenticated Flutter workout tracking backed by Firebase for real-time session persistence.",
+        "Designed profile dashboards, onboarding flows, and daily goal progress tracking.",
+      ],
+      qualityNote:
+        "Verified authentication state recovery, session persistence, and form validation across mobile screens.",
+    },
+    tags: ["Flutter", "Firebase", "Mobile"],
+    categories: ["Mobile"],
     techIcons: ["flutter", "javascript", "firebase"],
     icon: <Terminal size={22} strokeWidth={1.75} />,
     image: "/images/projects/rockies/rockies.jpg",
     imageFit: "contain",
+    heroBackdrop: "#4C4944",
     gallery: [
       "/images/projects/rockies/rockies.jpg",
       "/images/projects/rockies/rockiesload.jpg",
@@ -119,36 +183,60 @@ const projectsChronological: Project[] = [
     date: "2025",
   },
   {
+    slug: "medical-center-bank",
     title: "Medical Center Bank",
     description:
-      "Monte Carlo simulation dashboard for estimating optimal medical inventory reorder points and stock thresholds.",
+      "Monte Carlo simulation dashboard for optimal medical inventory reorder points.",
     longDescription:
-      "A simulation of a medical center’s inventory management system using Monte Carlo analysis to determine optimal reorder points across supplies. Includes a web dashboard for visualizing stock levels, demand uncertainty, and recommended reorder thresholds.",
+      "Interactive Next.js analytics dashboard modeling medical supply demand uncertainty with Monte Carlo simulations to estimate stockout risk and optimal reorder thresholds.",
+    caseStudy: {
+      role: "Full-Stack & Simulation Developer",
+      highlights: [
+        "Built configurable Monte Carlo simulations in TypeScript to model supply lead-time variance.",
+        "Visualized stockout probability and recommended reorder thresholds in an interactive dashboard.",
+      ],
+      qualityNote:
+        "Cross-checked simulated reorder thresholds against boundary demand inputs and zero-stock edge cases.",
+    },
     tags: ["Next.js", "TypeScript", "Monte Carlo"],
+    categories: ["Data & AI", "Web"],
     techIcons: ["nextjs", "typescript", "tailwindcss"],
     icon: <Terminal size={22} strokeWidth={1.75} />,
-    image: "/images/projects/medical-center-bank/bloodbank-results.png",
+    image: "/images/projects/medical-center-bank/bloodbank-results.png?hd=2",
+    heroBackdrop: "#3B525A",
     gallery: [
-      "/images/projects/medical-center-bank/bloodbank-results.png",
-      "/images/projects/medical-center-bank/bloodbank-setup.png",
+      "/images/projects/medical-center-bank/bloodbank-results.png?hd=2",
+      "/images/projects/medical-center-bank/bloodbank-setup.png?hd=2",
     ],
     github: "https://github.com/kenji0011/monte-carlo-bloodbank.git",
     live: "https://monte-carlo-bloodbank.vercel.app",
     date: "2026",
   },
   {
-    title: "Berong E-Learning (SafeScape 2.0)",
+    slug: "berong-e-learning",
+    title: "Berong E-Learning",
     description:
-      "Interactive fire-safety e-learning platform built with Laravel and PostgreSQL, featuring progress tracking and age-tailored modules.",
+      "Fire-safety learning platform with Laravel, PostgreSQL, and age-tailored modules.",
     longDescription:
-      "Berong E-Learning is a web-based educational platform built to make safety coursework accessible across age groups. It includes interactive learning modules, student progress tracking, course administration, and dedicated interfaces for kids and adult learners backed by Laravel and PostgreSQL.",
-    tags: ["Laravel", "PostgreSQL", "E-learning"],
+      "Web-based fire-safety education platform featuring interactive coursework, progress tracking, and separate learning interfaces for kids and adults backed by Laravel and PostgreSQL.",
+    caseStudy: {
+      role: "Full-Stack & Database Developer",
+      highlights: [
+        "Modeled relational PostgreSQL schemas for learner progress, quizzes, and course administration.",
+        "Delivered age-tailored learning views for young learners and adults within one Laravel app.",
+      ],
+      qualityNote:
+        "Audited relational integrity across learner roles, completion states, and form submissions.",
+    },
+    tags: ["Laravel", "PostgreSQL", "Web"],
+    categories: ["Web"],
     techIcons: ["laravel", "php", "tailwindcss", "postgresql"],
     icon: <GraduationCap size={22} strokeWidth={1.75} />,
-    image: "/images/projects/berong-elearning/berong-official-logo.webp",
+    image: "/images/projects/berong-elearning/berong-official-logo.webp?hd=2",
     imageFit: "contain",
+    heroBackdrop: "#8A4332",
     gallery: [
-      "/images/projects/berong-elearning/berong-official-logo.webp",
+      "/images/projects/berong-elearning/berong-official-logo.webp?hd=2",
       "/images/projects/berong-elearning/berong-login.jpg",
       "/images/projects/berong-elearning/berong-dash.jpg",
       "/images/projects/berong-elearning/berong-kids.jpg",
@@ -161,47 +249,73 @@ const projectsChronological: Project[] = [
     date: "2026",
   },
   {
+    slug: "tempo-fitness-tracker",
     title: "Tempo — Local Fitness Tracker",
     description:
-      "100% offline-first fitness tracker built with Flutter and an embedded Rust + SQLite native core, featuring local PIN profiles and a Liquid Glass bar.",
+      "Offline-first Flutter tracker powered by an embedded Rust + SQLite native core.",
     longDescription:
-      "Tempo is a fast, 100% offline-first personal fitness tracker built with Flutter and an embedded Rust + SQLite (rusqlite) native core accessed via dart:ffi — requiring zero cloud accounts. It supports multiple isolated local profiles secured by SHA-256 salted 4-digit PINs, Light and OLED Dark modes, a floating Liquid Glass navigation bar, workout and exercise logging, body measurements, daily step tracking, and private on-device progress photos and guided workout videos.",
-    tags: ["Flutter", "Rust", "SQLite", "Offline-first"],
+      "100% offline personal fitness app connecting Flutter to an embedded Rust + SQLite (rusqlite) engine over dart:ffi, featuring PIN-locked local profiles, workout logging, and private progress media.",
+    caseStudy: {
+      role: "Mobile & Native Systems Developer",
+      highlights: [
+        "Bridged a Rust + SQLite storage engine to Flutter via dart:ffi for zero-cloud local persistence.",
+        "Secured isolated multi-profile storage with SHA-256 salted 4-digit PIN authentication.",
+      ],
+      qualityNote:
+        "Verified offline database transactions, profile isolation, and Android release builds end-to-end.",
+    },
+    tags: ["Flutter", "Rust", "SQLite"],
+    categories: ["Mobile"],
     techIcons: ["flutter", "dart", "rust", "sqlite"],
     icon: <Activity size={22} strokeWidth={1.75} />,
     image: "/images/projects/tempo/tempo_app_icon.png",
     imageFit: "contain",
+    heroBackdrop: "#394656",
     gallery: [
-      "/images/projects/tempo/Tempo_Demo.mp4",
-      "/images/projects/tempo/summary.jpg",
-      "/images/projects/tempo/feature.jpg",
-      "/images/projects/tempo/workout.jpg",
-      "/images/projects/tempo/progress.jpg",
-      "/images/projects/tempo/profile.jpg",
+      "/images/projects/tempo/tempo_app_icon.png",
+      "/images/projects/tempo/summary.jpg?v=2",
+      "/images/projects/tempo/summary-metrics.jpg",
+      "/images/projects/tempo/workout.jpg?v=2",
+      "/images/projects/tempo/nutrition.jpg",
+      "/images/projects/tempo/progress.jpg?v=2",
+      "/images/projects/tempo/profile.jpg?v=2",
+      "/images/projects/tempo/ask-tempo.jpg",
     ],
     github: "https://github.com/kenji0011/fitness-tracker-v2.git",
     live: "https://github.com/kenji0011/fitness-tracker-v2/releases/latest",
     date: "2026",
   },
   {
-    title: "KOMA Booth — Analog Photo Kiosk",
+    slug: "koma-booth",
+    title: "KOMA Booth",
     description:
-      "100% client-side editorial analog photobooth built with React, TypeScript, WebRTC (PeerJS) Duo Booth sync, and on-device MediaPipe AR filters.",
+      "Zero-server analog photo kiosk with WebRTC Duo sync and live Face AR.",
     longDescription:
-      "KOMA Booth is a responsive, 100% client-side editorial analog photo kiosk that runs completely in the browser with zero servers or cloud uploads. Built with React 19, TypeScript, Vite, Tailwind CSS, HTML5 Canvas, and gifenc, it features 12 studio and seasonal photocard finishes, 5 layout cuts, 10 cross-browser film stocks, 10 on-device MediaPipe live Face AR filters with smart headroom framing, a PeerJS/WebRTC Duo Booth mode for synchronized remote shooting, 1.5-second rolling burst export as Animated GIF or 9:16 story video, and 12 Vitest unit test suites.",
+      "Zero-server editorial photo kiosk built with React 19, TypeScript, HTML5 Canvas, and gifenc — featuring 12 photocard finishes, 5 layout cuts, on-device MediaPipe Face AR filters, PeerJS WebRTC Duo sync, and GIF/video burst export.",
+    caseStudy: {
+      role: "Frontend Engineer & Designer",
+      highlights: [
+        "Built a browser-native Canvas + gifenc pipeline supporting 12 photocard finishes and 15 film looks.",
+        "Added on-device MediaPipe Face AR filters and PeerJS WebRTC synchronization for remote Duo shoots.",
+      ],
+      qualityNote:
+        "Covered by 12 Vitest unit test suites verifying layout composition, exports, and state transitions.",
+    },
     tags: ["React", "TypeScript", "WebRTC", "MediaPipe"],
+    categories: ["Web", "Data & AI"],
     techIcons: ["react", "typescript", "tailwindcss", "vite"],
     icon: <Camera size={22} strokeWidth={1.75} />,
-    image: "/images/projects/koma-booth/koma-cover.jpg",
+    image: "/images/projects/koma-booth/koma-cover.webp",
+    heroBackdrop: "#6D7767",
     gallery: [
-      "/images/projects/koma-booth/koma-cover.jpg",
-      "/images/projects/koma-booth/koma-how-it-works.jpg",
-      "/images/projects/koma-booth/koma-light-table.jpg",
-      "/images/projects/koma-booth/koma-heritage.jpg",
-      "/images/projects/koma-booth/koma-duo.jpg",
-      "/images/projects/koma-booth/koma-card-studio.jpg",
-      "/images/projects/koma-booth/koma-shoot-studio.jpg",
-      "/images/projects/koma-booth/koma-print-studio.jpg",
+      "/images/projects/koma-booth/koma-cover.webp",
+      "/images/projects/koma-booth/koma-how-it-works.webp",
+      "/images/projects/koma-booth/koma-light-table.webp",
+      "/images/projects/koma-booth/koma-heritage.webp",
+      "/images/projects/koma-booth/koma-duo.webp",
+      "/images/projects/koma-booth/koma-card-studio.webp",
+      "/images/projects/koma-booth/koma-shoot-studio.webp",
+      "/images/projects/koma-booth/koma-print-studio.webp",
     ],
     github: "https://github.com/kenji0011/photo-both.git",
     live: "https://koma-booth.vercel.app",
@@ -209,5 +323,23 @@ const projectsChronological: Project[] = [
   },
 ];
 
-// Displayed newest -> oldest across the grid, carousel, and modal navigation.
+// Displayed newest -> oldest across Home and Case Study navigation.
 export const projects: Project[] = [...projectsChronological].reverse();
+
+export function getProjectBySlug(slug: string): Project | undefined {
+  return projects.find((project) => project.slug === slug);
+}
+
+export function getAdjacentProjects(slug: string): {
+  previous: Project;
+  next: Project;
+  index: number;
+  total: number;
+} {
+  const index = projects.findIndex((project) => project.slug === slug);
+  const safeIndex = index === -1 ? 0 : index;
+  const previous =
+    projects[(safeIndex - 1 + projects.length) % projects.length];
+  const next = projects[(safeIndex + 1) % projects.length];
+  return { previous, next, index: safeIndex, total: projects.length };
+}

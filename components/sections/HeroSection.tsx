@@ -1,219 +1,251 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { Github, Linkedin, Mail, Download } from "lucide-react";
-import { heroItem, heroStagger, EASE_OUT } from "@/lib/animations";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { MaskedText } from "@/components/ui/MaskedText";
+import { TransitionLink } from "@/components/ui/TransitionLink";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+import { techStackRows } from "@/data/tech-stack";
+import { TechItem } from "@/types/portfolio";
+import { EASE_EDITORIAL } from "@/lib/animations";
 
-type HeroSectionProps = {
-  isDark: boolean;
-  isNameInNav: boolean;
-  onNameScrolledChange: (scrolled: boolean) => void;
-};
+const DARK_INVERT_ICONS = new Set(["nextjs", "github"]);
+const DARK_HUE_INVERT_ICONS = new Set(["pandas"]);
 
-export const HeroSection: React.FC<HeroSectionProps> = ({
-  isDark,
-  isNameInNav,
-  onNameScrolledChange,
-}) => {
-  const nameRef = useRef<HTMLDivElement>(null);
+function getBandIconClass(icon: string): string {
+  if (DARK_INVERT_ICONS.has(icon)) return "band-invert-icon";
+  if (DARK_HUE_INVERT_ICONS.has(icon)) return "band-hue-invert-icon";
+  return "";
+}
 
-  useEffect(() => {
-    const checkPosition = () => {
-      if (!nameRef.current) return;
-      const rect = nameRef.current.getBoundingClientRect();
-      // Transition name into navbar once the hero heading reaches the navbar bar
-      onNameScrolledChange(rect.top <= 76);
-    };
+function getTechIconSrc(tech: TechItem): string {
+  if (tech.customIcon) return tech.customIcon;
+  return `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-original.svg`;
+}
 
-    checkPosition();
-    window.addEventListener("scroll", checkPosition, { passive: true });
-    window.addEventListener("resize", checkPosition, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", checkPosition);
-      window.removeEventListener("resize", checkPosition);
-    };
-  }, [onNameScrolledChange]);
+function handleDeviconFallback(
+  e: React.SyntheticEvent<HTMLImageElement>,
+  tech: TechItem
+) {
+  if (tech.customIcon) return;
+  const img = e.currentTarget;
+  if (img.dataset.fallback === "1") return;
+  img.dataset.fallback = "1";
+  img.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-plain.svg`;
+}
+
+const ALL_TECH_ITEMS: TechItem[] = techStackRows.flatMap((row) => row.items);
+
+export const HeroSection: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollTo } = useSmoothScroll();
+  const portraitWrapRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const isMarqueeInView = useInView(marqueeRef, {
+    margin: "120px 0px 120px 0px",
+  });
+
+  const { scrollYProgress } = useScroll({
+    target: portraitWrapRef,
+    offset: ["start end", "end start"],
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], [-18, 22]);
 
   return (
     <section
-      id="about"
-      className="min-h-[68dvh] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12 lg:gap-16 pt-4 pb-6"
+      data-band="primary"
+      className="relative w-full pt-24 sm:pt-28 lg:pt-32 flex flex-col justify-between min-h-[min(85svh,760px)]"
     >
-      {/* Text side */}
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={heroStagger}
-        className="flex-1 space-y-6 max-w-2xl"
-      >
-        {/* Main Headings */}
-        <div className="space-y-3.5">
-          <motion.div ref={nameRef} variants={heroItem}>
-            <h1
-              style={{ fontSize: "clamp(2.5rem, 5.8vw, 4.15rem)" }}
-              className={`font-semibold tracking-[-0.03em] leading-[1.03] text-[var(--text-base)] transition-[transform,opacity] duration-200 ease-out ${
-                isNameInNav
-                  ? "opacity-0 -translate-y-2.5"
-                  : "opacity-100 translate-y-0"
-              }`}
-            >
-              Kean Salvahan
+      <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-12 sm:pb-16 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+          {/* Editorial Display Column */}
+          <div className="lg:col-span-7 flex flex-col justify-between">
+            <h1 className="editorial-display text-[var(--surface-ink)]">
+              <MaskedText trigger="mount" delay={0.05}>
+                Data systems
+              </MaskedText>
+              <MaskedText trigger="mount" delay={0.14}>
+                <span>and </span>
+                <em className="font-serif-editorial italic font-normal">
+                  crafted software
+                </em>
+              </MaskedText>
             </h1>
-          </motion.div>
 
-          <motion.p
-            variants={heroItem}
-            className="text-lg sm:text-[22px] font-medium tracking-[-0.015em] leading-[1.3] text-[var(--text-secondary)]"
-          >
-            Data analytics, quality assurance &amp; test automation
-          </motion.p>
-        </div>
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.24, ease: EASE_EDITORIAL }}
+              className="mt-7 sm:mt-9 max-w-xl text-base sm:text-lg leading-[1.68] font-normal text-[var(--surface-secondary)]"
+            >
+              <strong className="font-semibold text-[var(--surface-ink)]">
+                Kean Gabriel Salvahan
+              </strong>
+              , Computer Science student focused on{" "}
+              <span className="font-medium text-[var(--surface-ink)]">
+                data analytics
+              </span>
+              ,{" "}
+              <span className="font-medium text-[var(--surface-ink)]">
+                quality assurance
+              </span>
+              , and verifiable{" "}
+              <span className="font-medium text-[var(--surface-ink)]">
+                web and mobile software
+              </span>
+              .
+            </motion.p>
 
-        {/* Bio Paragraph */}
-        <motion.p
-          variants={heroItem}
-          className="text-[15px] sm:text-base font-normal leading-[1.7] text-[var(--text-secondary)] max-w-xl"
-        >
-          I’m an Intelligent Systems Computer Science student specializing in
-          data analytics with an active focus on quality assurance and
-          automation. Experienced in auditing data integrity, mapping system
-          workflows, and building with SQL, PostgreSQL, and Python — currently
-          seeking an On-the-Job Training (OJT) role to contribute my analytical
-          foundation and grow in technical testing.
-        </motion.p>
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.32, ease: EASE_EDITORIAL }}
+              className="mt-8 sm:mt-10 flex flex-wrap items-center gap-3 sm:gap-5"
+            >
+              <button
+                type="button"
+                onClick={() => scrollTo("#work", { offset: -64 })}
+                style={{
+                  background: "var(--surface-pill-bg)",
+                  color: "var(--surface-pill-fg)",
+                }}
+                className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] duration-150 cursor-pointer"
+              >
+                <span>Selected work</span>
+                <ArrowDown size={15} strokeWidth={1.8} />
+              </button>
 
-        {/* Action Buttons — one deliberate primary CTA + clear secondary actions */}
-        <motion.div
-          variants={heroItem}
-          className="pt-2 flex gap-3 flex-wrap items-center"
-        >
-          <a
-            href="#projects"
-            style={{
-              background: "var(--accent)",
-              color: "var(--accent-fg)",
-            }}
-            className="min-h-[48px] sm:min-h-[52px] px-6 sm:px-7 inline-flex items-center justify-center rounded-xl font-medium text-[15px] hover:brightness-110 active:scale-[0.97] transition-[transform,filter] duration-150 cursor-pointer"
-          >
-            Explore projects
-          </a>
-          <a
-            href="#contact"
-            style={{
-              background: "var(--bg-card)",
-              borderColor: "var(--border-color)",
-            }}
-            className="min-h-[48px] sm:min-h-[52px] px-6 inline-flex items-center justify-center rounded-xl font-medium text-[15px] border text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 cursor-pointer"
-          >
-            Send a message
-          </a>
-          <a
-            href="/Salvahan_Resume.pdf"
-            download="Salvahan_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              borderColor: "var(--border-color)",
-            }}
-            className="min-h-[48px] sm:min-h-[52px] px-5 inline-flex items-center justify-center gap-2 rounded-xl font-medium text-[15px] border bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 cursor-pointer"
-          >
-            <Download size={16} strokeWidth={1.75} />
-            Download resume
-          </a>
-        </motion.div>
+              <a
+                href="/Salvahan_Resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ borderColor: "var(--surface-border-strong)" }}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border text-sm font-medium text-[var(--surface-ink)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] transition-colors duration-150"
+              >
+                <span>Resume</span>
+                <ArrowUpRight size={15} strokeWidth={1.75} />
+              </a>
 
-        {/* Social Links Row */}
-        <motion.div
-          variants={heroItem}
-          className="flex items-center gap-2.5 pt-1"
-        >
-          <a
-            href="https://github.com/kenji0011"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              background: "var(--bg-card)",
-              borderColor: "var(--border-color)",
-            }}
-            className="h-10 w-10 inline-flex items-center justify-center border rounded-lg text-[var(--text-muted)] hover:text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
-            aria-label="GitHub profile"
-          >
-            <Github size={17} strokeWidth={1.75} />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/salvahan-kean-gabriel-e-06760537b"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              background: "var(--bg-card)",
-              borderColor: "var(--border-color)",
-            }}
-            className="h-10 w-10 inline-flex items-center justify-center border rounded-lg text-[var(--text-muted)] hover:text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
-            aria-label="LinkedIn profile"
-          >
-            <Linkedin size={17} strokeWidth={1.75} />
-          </a>
-          <a
-            href="mailto:keangabriel101@gmail.com"
-            style={{
-              background: "var(--bg-card)",
-              borderColor: "var(--border-color)",
-            }}
-            className="h-10 w-10 inline-flex items-center justify-center border rounded-lg text-[var(--text-muted)] hover:text-[var(--text-base)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
-            aria-label="Email Kean Salvahan"
-          >
-            <Mail size={17} strokeWidth={1.75} />
-          </a>
-        </motion.div>
-      </motion.div>
+              <TransitionLink
+                href="/about"
+                transitionLabel="About"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-sm font-medium text-[var(--surface-secondary)] hover:text-[var(--surface-ink)] editorial-link transition-colors duration-150"
+              >
+                <span>About me</span>
+                <ArrowUpRight size={14} strokeWidth={1.75} />
+              </TransitionLink>
+            </motion.div>
+          </div>
 
-      {/* Photo side — Concentric Frame (outer 16px = inner 10px + 6px padding) */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.28, ease: EASE_OUT }}
-        className="shrink-0 relative my-2 lg:my-0 self-center lg:self-auto"
-      >
-        <div
-          style={{
-            background: "var(--bg-card)",
-            borderColor: "var(--border-color)",
-            boxShadow: "var(--shadow-card)",
-          }}
-          className="p-1.5 rounded-2xl border"
-        >
-          <div
-            style={{ background: "var(--bg-subtle)" }}
-            className="relative w-60 h-60 sm:w-72 sm:h-72 lg:w-[308px] lg:h-[308px] rounded-[10px] overflow-hidden"
+          {/* Sharp-edged Outdoor Editorial Portrait (zero overlaid text) */}
+          <motion.div
+            ref={portraitWrapRef}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.18, ease: EASE_EDITORIAL }}
+            className="lg:col-span-5"
           >
-            <AnimatePresence mode="wait" initial={false}>
+            <div
+              style={{
+                background: "var(--surface-elevated)",
+                borderColor: "var(--surface-border)",
+              }}
+              className="relative w-full max-w-[380px] sm:max-w-[420px] lg:ml-auto aspect-[4/5] max-h-[460px] overflow-hidden border"
+            >
               <motion.div
-                key={isDark ? "dark-photo" : "light-photo"}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.22, ease: EASE_OUT }}
-                className="absolute inset-0"
+                style={prefersReducedMotion ? undefined : { y: portraitY }}
+                className="relative w-full h-[112%] -top-[6%]"
               >
                 <Image
-                  src={
-                    isDark
-                      ? "/images/profile/pogiko.jpg"
-                      : "/images/profile/pogiko2.jpg"
-                  }
-                  alt="Kean Salvahan"
+                  src="/images/profile/pogiko.jpg"
+                  alt="Kean Gabriel Salvahan outdoors"
                   fill
-                  sizes="(max-width: 640px) 240px, (max-width: 1024px) 288px, 308px"
                   priority
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 420px"
+                  className="object-cover object-top"
                 />
               </motion.div>
-            </AnimatePresence>
-          </div>
+            </div>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
+
+      {/* Full-Bleed Tech Stack Marquee (includes Google Antigravity, zero dot separators) */}
+      <div
+        ref={marqueeRef}
+        style={{ borderColor: "var(--surface-border)" }}
+        className={`w-full border-t py-4 sm:py-5 ${
+          isMarqueeInView ? "" : "marquee-offscreen"
+        }`}
+      >
+        {prefersReducedMotion ? (
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center gap-x-7 gap-y-3">
+            {ALL_TECH_ITEMS.map((tech) => (
+              <div
+                key={tech.name}
+                className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[var(--surface-secondary)]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={getTechIconSrc(tech)}
+                  alt={tech.name}
+                  width={18}
+                  height={18}
+                  loading={tech.customIcon ? "eager" : "lazy"}
+                  className={getBandIconClass(tech.icon)}
+                  onError={(e) => handleDeviconFallback(e, tech)}
+                />
+                <span>{tech.name}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            className="marquee-pause relative overflow-hidden"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)",
+            }}
+          >
+            <div
+              style={
+                { "--marquee-duration": "46s" } as React.CSSProperties
+              }
+              className="flex items-center gap-9 sm:gap-11 w-max marquee-track-left"
+            >
+              {[...ALL_TECH_ITEMS, ...ALL_TECH_ITEMS].map((tech, idx) => (
+                <div
+                  key={`${tech.name}-${idx}`}
+                  className="shrink-0 inline-flex items-center gap-2.5 text-xs sm:text-[13px] font-medium text-[var(--surface-secondary)] select-none"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getTechIconSrc(tech)}
+                    alt={idx < ALL_TECH_ITEMS.length ? tech.name : ""}
+                    aria-hidden={idx >= ALL_TECH_ITEMS.length}
+                    width={18}
+                    height={18}
+                    loading={tech.customIcon ? "eager" : "lazy"}
+                    className={`opacity-90 ${getBandIconClass(tech.icon)}`}
+                    onError={(e) => handleDeviconFallback(e, tech)}
+                  />
+                  <span className="whitespace-nowrap">{tech.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 };

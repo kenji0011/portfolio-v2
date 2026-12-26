@@ -1,126 +1,110 @@
 "use client";
 
 import React from "react";
-import { useReducedMotion } from "framer-motion";
 import { techStackRows } from "@/data/tech-stack";
+import { TechCategory, TechItem } from "@/types/portfolio";
 
-// Dark-ink SVGs from Devicon that need contrast adjustments on dark surfaces
 const DARK_INVERT_ICONS = new Set(["nextjs", "github"]);
 const DARK_HUE_INVERT_ICONS = new Set(["pandas"]);
 
-function getDarkIconClass(icon: string): string {
-  if (DARK_INVERT_ICONS.has(icon)) return "dark:invert";
-  if (DARK_HUE_INVERT_ICONS.has(icon)) return "dark:invert dark:hue-rotate-180";
+const CATEGORY_ORDER: TechCategory[] = [
+  "Analytics & AI",
+  "Web & Mobile",
+  "Tools & Dev",
+];
+
+function getBandIconClass(icon: string): string {
+  if (DARK_INVERT_ICONS.has(icon)) return "band-invert-icon";
+  if (DARK_HUE_INVERT_ICONS.has(icon)) return "band-hue-invert-icon";
   return "";
 }
 
+function getTechIconSrc(tech: TechItem): string {
+  if (tech.customIcon) return tech.customIcon;
+  return `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-original.svg`;
+}
+
+function handleDeviconFallback(
+  e: React.SyntheticEvent<HTMLImageElement>,
+  tech: TechItem
+) {
+  if (tech.customIcon) return;
+  const img = e.currentTarget;
+  if (img.dataset.fallback === "1") return;
+  img.dataset.fallback = "1";
+  img.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-plain.svg`;
+}
+
 export const TechStackSection: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
   const allItems = techStackRows.flatMap((row) => row.items);
+  const groupedByCategory = CATEGORY_ORDER.map((category) => ({
+    category,
+    items: allItems.filter((item) => item.category === category),
+  })).filter((group) => group.items.length > 0);
 
   return (
-    <section id="techstack" className="scroll-mt-28">
-      <div className="mb-8 space-y-2">
-        <h2 className="text-2xl sm:text-[30px] font-semibold tracking-[-0.02em] leading-[1.15] text-[var(--text-base)]">
-          Tech stack
+    <div id="techstack" className="scroll-mt-24 space-y-8">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="editorial-subheading text-[var(--surface-ink)]">
+          <span>Full </span>
+          <em className="font-serif-editorial italic font-normal">
+            tech stack
+          </em>
         </h2>
-        <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-muted)] max-w-xl">
-          Languages, databases, testing frameworks, and tools I work with across
-          analytics and full-stack projects.
-        </p>
+        <span className="font-mono text-xs text-[var(--surface-muted)] tabular-nums">
+          ({String(allItems.length).padStart(2, "0")})
+        </span>
       </div>
 
-      {prefersReducedMotion ? (
-        <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 gap-3">
-          {allItems.map((tech) => (
-            <div
-              key={tech.name}
-              style={{
-                background: "var(--bg-card)",
-                borderColor: "var(--border-color)",
-                boxShadow: "var(--shadow-card)",
-              }}
-              className="flex flex-col items-center justify-center gap-2 h-24 p-2.5 rounded-xl border"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-original.svg`}
-                alt={tech.name}
-                width={30}
-                height={30}
-                loading="lazy"
-                className={getDarkIconClass(tech.icon)}
-                onError={(e) => {
-                  (
-                    e.currentTarget as HTMLImageElement
-                  ).src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-plain.svg`;
-                }}
-              />
-              <span className="text-[11px] font-medium text-[var(--text-secondary)] text-center leading-tight truncate w-full">
-                {tech.name}
+      <div
+        style={{ borderColor: "var(--surface-border)" }}
+        className="border-t border-b divide-y divide-[var(--surface-border)]"
+      >
+        {groupedByCategory.map((group) => (
+          <div
+            key={group.category}
+            className="py-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start"
+          >
+            <div className="lg:col-span-3 flex items-baseline justify-between lg:justify-start lg:gap-3 pt-1">
+              <h3 className="text-sm font-medium text-[var(--surface-ink)]">
+                {group.category}
+              </h3>
+              <span className="font-mono text-xs text-[var(--surface-muted)] tabular-nums">
+                {String(group.items.length).padStart(2, "0")}
               </span>
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-3.5">
-          {techStackRows.map((row) => (
-            <div
-              key={row.id}
-              className="marquee-pause relative overflow-hidden py-1"
-              style={{
-                maskImage:
-                  "linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)",
-              }}
-            >
-              <div
-                style={
-                  {
-                    "--marquee-duration": `${row.speed}s`,
-                  } as React.CSSProperties
-                }
-                className={`flex gap-3 w-max ${
-                  row.dir === -1 ? "marquee-track-left" : "marquee-track-right"
-                }`}
-              >
-                {[...row.items, ...row.items].map((tech, i) => (
-                  <div
-                    key={`${tech.name}-${i}`}
-                    style={{
-                      background: "var(--bg-card)",
-                      borderColor: "var(--border-color)",
-                      boxShadow: "var(--shadow-card)",
-                    }}
-                    className="group flex flex-col items-center justify-center gap-2 cursor-default shrink-0 w-24 h-24 p-2.5 rounded-xl border hover:border-[var(--border-strong)] transition-colors duration-150"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-original.svg`}
-                      alt={tech.name}
-                      width={30}
-                      height={30}
-                      loading="lazy"
-                      className={`opacity-90 group-hover:opacity-100 transition-opacity duration-150 ${getDarkIconClass(
-                        tech.icon
-                      )}`}
-                      onError={(e) => {
-                        (
-                          e.currentTarget as HTMLImageElement
-                        ).src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${tech.icon}/${tech.icon}-plain.svg`;
-                      }}
-                    />
-                    <span className="text-[11px] font-medium text-[var(--text-muted)] group-hover:text-[var(--text-base)] text-center leading-tight truncate w-full transition-colors duration-150">
-                      {tech.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
+
+            <div className="lg:col-span-9 flex flex-wrap gap-2.5">
+              {group.items.map((tech) => (
+                <div
+                  key={tech.name}
+                  style={{
+                    background: "var(--surface-elevated)",
+                    borderColor: "var(--surface-border)",
+                  }}
+                  className="group inline-flex items-center gap-2.5 px-3.5 py-2 border hover:border-[var(--surface-border-strong)] transition-colors duration-150 cursor-default"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getTechIconSrc(tech)}
+                    alt={tech.name}
+                    width={19}
+                    height={19}
+                    loading={tech.customIcon ? "eager" : "lazy"}
+                    className={`opacity-95 transition-transform duration-150 group-hover:scale-105 ${getBandIconClass(
+                      tech.icon
+                    )}`}
+                    onError={(e) => handleDeviconFallback(e, tech)}
+                  />
+                  <span className="text-[13px] font-medium text-[var(--surface-secondary)] group-hover:text-[var(--surface-ink)] leading-none transition-colors duration-150">
+                    {tech.name}
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
-    </section>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 };

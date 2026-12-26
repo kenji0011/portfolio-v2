@@ -1,17 +1,29 @@
 import React from "react";
 
+export type ProjectCategory = "Web" | "Mobile" | "Data & AI" | "Desktop";
+
+export type ProjectCaseStudy = {
+  role: string;
+  highlights: string[];
+  qualityNote?: string;
+};
+
 export type Project = {
+  slug: string;
   title: string;
   description: string;
   longDescription?: string;
+  caseStudy: ProjectCaseStudy;
   tags: string[];
+  categories: ProjectCategory[];
   icon: React.ReactNode;
   image: string | null;
   imageFit?: "cover" | "contain";
-  gallery?: string[];
+  heroBackdrop?: string;
+  gallery: string[];
   github: string;
   live: string;
-  date?: string;
+  date: string;
   techIcons?: string[];
 };
 
@@ -26,9 +38,13 @@ export type Certification = {
   category: "Certification" | "Badge";
 };
 
+export type TechCategory = "Analytics & AI" | "Web & Mobile" | "Tools & Dev";
+
 export type TechItem = {
   name: string;
   icon: string;
+  customIcon?: string;
+  category?: TechCategory;
 };
 
 export type TechRow = {
@@ -42,10 +58,4 @@ export type CoreSkill = {
   title: string;
   icon: React.ReactNode;
   desc: string;
-  badge?: string;
-};
-
-export type NavLink = {
-  name: string;
-  href: string;
 };

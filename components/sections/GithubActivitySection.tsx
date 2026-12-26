@@ -1,37 +1,36 @@
 "use client";
 
-import React, { useRef, useEffect, useState, useCallback } from "react";
+import React, { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import {
-  ExternalLink,
+  ArrowUpRight,
   RefreshCw,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import { useTheme } from "@/components/providers/ThemeProvider";
+import { ContributionDay } from "@/lib/github";
 
 const ActivityCalendar = dynamic(
   () => import("react-activity-calendar").then((mod) => mod.ActivityCalendar),
   { ssr: false }
 );
 
-type ContributionDay = {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
-};
-
 type GithubActivitySectionProps = {
-  isDark: boolean;
+  initialContributions?: ContributionDay[];
 };
 
 const GITHUB_USERNAME = "kenji0011";
 
 export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
-  isDark,
+  initialContributions = [],
 }) => {
+  const { isDark } = useTheme();
   const githubScrollRef = useRef<HTMLDivElement>(null);
-  const [contributions, setContributions] = useState<ContributionDay[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [contributions, setContributions] =
+    useState<ContributionDay[]>(initialContributions);
+  const [loading, setLoading] = useState(initialContributions.length === 0);
   const [error, setError] = useState(false);
 
   const loadContributions = useCallback(async () => {
@@ -55,10 +54,36 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
   }, []);
 
   useEffect(() => {
-    loadContributions();
-  }, [loadContributions]);
+    if (initialContributions.length === 0) {
+      loadContributions();
+    }
+  }, [initialContributions.length, loadContributions]);
 
-  // Auto-scroll GitHub calendar to latest activity once loaded
+  const stats = useMemo(() => {
+    if (contributions.length === 0) {
+      return { total: 0, longestStreak: 0, activeDays: 0 };
+    }
+    let total = 0;
+    let activeDays = 0;
+    let currentStreak = 0;
+    let longestStreak = 0;
+
+    for (const day of contributions) {
+      total += day.count;
+      if (day.count > 0) {
+        activeDays += 1;
+        currentStreak += 1;
+        if (currentStreak > longestStreak) {
+          longestStreak = currentStreak;
+        }
+      } else {
+        currentStreak = 0;
+      }
+    }
+
+    return { total, longestStreak, activeDays };
+  }, [contributions]);
+
   useEffect(() => {
     const el = githubScrollRef.current;
     if (!el || contributions.length === 0) return;
@@ -79,139 +104,179 @@ export const GithubActivitySection: React.FC<GithubActivitySectionProps> = ({
   }, [contributions]);
 
   return (
-    <section id="github-stats" className="scroll-mt-28">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
-        <div className="space-y-2">
-          <h2 className="text-2xl sm:text-[30px] font-semibold tracking-[-0.02em] leading-[1.15] text-[var(--text-base)]">
-            GitHub activity
-          </h2>
-          <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-muted)]">
-            Daily commits, coursework repositories, and personal builds over the
-            past year.
-          </p>
-        </div>
+    <div id="github-stats" className="scroll-mt-24 space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <h2 className="editorial-subheading text-[var(--surface-ink)]">
+          <span>GitHub </span>
+          <em className="font-serif-editorial italic font-normal">activity</em>
+        </h2>
 
         <a
           href={`https://github.com/${GITHUB_USERNAME}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            background: "var(--bg-card)",
-            borderColor: "var(--border-color)",
-            boxShadow: "var(--shadow-card)",
-          }}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto font-mono text-xs font-medium px-3.5 py-2 rounded-lg border text-[var(--text-secondary)] hover:text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color,color] duration-150 shrink-0"
+          style={{ borderColor: "var(--surface-border-strong)" }}
+          className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 font-mono text-xs font-medium px-4 py-2 rounded-full border text-[var(--surface-secondary)] hover:text-[var(--surface-ink)] hover:border-[var(--surface-accent)] transition-colors duration-150 self-start sm:self-auto shrink-0"
         >
           <span>@{GITHUB_USERNAME}</span>
-          <ExternalLink size={13} strokeWidth={1.75} />
+          <ArrowUpRight size={13} strokeWidth={1.85} />
         </a>
       </div>
 
       <div
         style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border-color)",
-          boxShadow: "var(--shadow-card)",
+          background: "var(--surface-elevated)",
+          borderColor: "var(--surface-border)",
         }}
-        className="rounded-2xl border p-5 sm:p-7 flex flex-col"
+        className="border overflow-hidden"
       >
         {error ? (
-          <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-            <p className="text-sm text-[var(--text-muted)]">
-              Unable to load GitHub contributions right now.
+          <div className="py-12 px-6 flex flex-col items-center justify-center gap-4 text-center">
+            <p className="text-sm text-[var(--surface-muted)]">
+              Unable to load live GitHub contributions right now.
             </p>
             <button
               type="button"
               onClick={loadContributions}
-              style={{
-                background: "var(--bg-subtle)",
-                borderColor: "var(--border-color)",
-              }}
-              className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border text-[var(--text-base)] hover:border-[var(--border-strong)] active:scale-[0.97] transition-[transform,border-color] duration-150 cursor-pointer"
+              style={{ borderColor: "var(--surface-border-strong)" }}
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-medium border text-[var(--surface-ink)] hover:border-[var(--surface-accent)] cursor-pointer"
             >
               <RefreshCw size={14} strokeWidth={1.75} />
-              Retry fetch
+              <span>Retry</span>
             </button>
           </div>
         ) : (
           <>
-            {/* Scrollable calendar view */}
-            <div
-              ref={githubScrollRef}
-              className="w-full overflow-x-auto no-scrollbar py-1 tabular-nums"
+            <dl
+              style={{ borderColor: "var(--surface-border)" }}
+              className="grid grid-cols-3 divide-x divide-[var(--surface-border)] border-b"
             >
-              <div className="w-max min-w-full flex justify-center px-1">
-                <ActivityCalendar
-                  data={contributions}
-                  loading={loading}
-                  colorScheme={isDark ? "dark" : "light"}
-                  maxLevel={4}
-                  labels={{
-                    totalCount: "{{count}} contributions in the last year",
-                  }}
-                  theme={{
-                    light: [
-                      "oklch(0.955 0.007 255)",
-                      "oklch(0.84 0.065 256)",
-                      "oklch(0.71 0.115 257)",
-                      "oklch(0.58 0.155 258)",
-                      "oklch(0.45 0.175 258)",
-                    ],
-                    dark: [
-                      "oklch(0.225 0.012 260)",
-                      "oklch(0.32 0.055 257)",
-                      "oklch(0.45 0.095 256)",
-                      "oklch(0.59 0.125 255)",
-                      "oklch(0.73 0.135 254)",
-                    ],
-                  }}
-                  style={{ color: "var(--text-secondary)", fontFamily: "inherit" }}
-                  blockSize={12}
-                />
+              <div className="px-4 py-4 sm:px-7 sm:py-6">
+                <dt className="text-xs font-mono text-[var(--surface-muted)] truncate">
+                  Contributions
+                </dt>
+                <dd className="mt-1.5">
+                  {loading ? (
+                    <div className="h-7 w-16 skeleton-shimmer" />
+                  ) : (
+                    <span className="text-2xl sm:text-3xl font-medium tracking-tight text-[var(--surface-ink)] tabular-nums">
+                      <AnimatedCounter value={stats.total} />
+                    </span>
+                  )}
+                </dd>
               </div>
-            </div>
 
-            {/* Mobile Navigation Controls */}
-            <div
-              style={{ borderColor: "var(--border-subtle)" }}
-              className="mt-4 pt-4 border-t flex items-center justify-between text-xs font-medium sm:hidden"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  if (githubScrollRef.current) {
-                    githubScrollRef.current.scrollTo({
+              <div className="px-4 py-4 sm:px-7 sm:py-6">
+                <dt className="text-xs font-mono text-[var(--surface-muted)] truncate">
+                  <span className="sm:hidden">Streak</span>
+                  <span className="hidden sm:inline">Longest streak</span>
+                </dt>
+                <dd className="mt-1.5">
+                  {loading ? (
+                    <div className="h-7 w-16 skeleton-shimmer" />
+                  ) : (
+                    <span className="text-2xl sm:text-3xl font-medium tracking-tight text-[var(--surface-ink)] tabular-nums">
+                      <AnimatedCounter value={stats.longestStreak} suffix="d" />
+                    </span>
+                  )}
+                </dd>
+              </div>
+
+              <div className="px-4 py-4 sm:px-7 sm:py-6">
+                <dt className="text-xs font-mono text-[var(--surface-muted)] truncate">
+                  Active days
+                </dt>
+                <dd className="mt-1.5">
+                  {loading ? (
+                    <div className="h-7 w-16 skeleton-shimmer" />
+                  ) : (
+                    <span className="text-2xl sm:text-3xl font-medium tracking-tight text-[var(--surface-ink)] tabular-nums">
+                      <AnimatedCounter value={stats.activeDays} />
+                    </span>
+                  )}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="p-4 sm:p-7">
+              <div
+                ref={githubScrollRef}
+                data-lenis-prevent
+                className="w-full overflow-x-auto thin-scrollbar pb-2 tabular-nums"
+              >
+                <div className="w-max min-w-full flex justify-center px-1">
+                  <ActivityCalendar
+                    data={contributions}
+                    loading={loading}
+                    colorScheme={isDark ? "dark" : "light"}
+                    maxLevel={4}
+                    labels={{
+                      totalCount: "{{count}} contributions in the last year",
+                    }}
+                    theme={{
+                      light: [
+                        "oklch(0.822 0.017 73)",
+                        "oklch(0.75 0.065 44)",
+                        "oklch(0.64 0.115 40)",
+                        "oklch(0.54 0.15 36)",
+                        "oklch(0.45 0.165 34)",
+                      ],
+                      dark: [
+                        "oklch(0.21 0.008 70)",
+                        "oklch(0.35 0.065 42)",
+                        "oklch(0.48 0.115 40)",
+                        "oklch(0.61 0.145 39)",
+                        "oklch(0.73 0.16 38)",
+                      ],
+                    }}
+                    style={{
+                      color: "var(--surface-secondary)",
+                      fontFamily: "inherit",
+                    }}
+                    blockSize={13}
+                  />
+                </div>
+              </div>
+
+              <div
+                style={{ borderColor: "var(--surface-border)" }}
+                className="pt-4 mt-2 border-t flex items-center justify-start gap-2.5 text-xs font-medium sm:hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    githubScrollRef.current?.scrollTo({
                       left: 0,
                       behavior: "smooth",
                     });
-                  }
-                }}
-                style={{ borderColor: "var(--border-color)" }}
-                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border text-[var(--text-secondary)] active:scale-[0.97] transition-transform duration-150 cursor-pointer"
-              >
-                <ChevronLeft size={14} strokeWidth={1.75} />
-                <span>1 year ago</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (githubScrollRef.current) {
-                    githubScrollRef.current.scrollTo({
-                      left: githubScrollRef.current.scrollWidth,
-                      behavior: "smooth",
-                    });
-                  }
-                }}
-                style={{ borderColor: "var(--border-color)" }}
-                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border text-[var(--text-secondary)] active:scale-[0.97] transition-transform duration-150 cursor-pointer"
-              >
-                <span>Latest</span>
-                <ChevronRight size={14} strokeWidth={1.75} />
-              </button>
+                  }}
+                  style={{ borderColor: "var(--surface-border-strong)" }}
+                  className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[var(--surface-secondary)] cursor-pointer"
+                >
+                  <ChevronLeft size={14} strokeWidth={1.75} />
+                  <span>Earlier</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (githubScrollRef.current) {
+                      githubScrollRef.current.scrollTo({
+                        left: githubScrollRef.current.scrollWidth,
+                        behavior: "smooth",
+                      });
+                    }
+                  }}
+                  style={{ borderColor: "var(--surface-border-strong)" }}
+                  className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[var(--surface-secondary)] cursor-pointer"
+                >
+                  <span>Latest</span>
+                  <ChevronRight size={14} strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
           </>
         )}
       </div>
-    </section>
+    </div>
   );
 };
